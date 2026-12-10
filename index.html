@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casual Hand-Painted Icon Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            tavern: {
+              950: '#121020',
+              900: '#1a172e',
+              850: '#211d38',
+              800: '#292446',
+              700: '#37305c',
+            },
+            sunny: {
+              200: '#fef08a',
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #121020;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(250, 204, 21, 0.08), transparent 34%),
+        radial-gradient(circle at 88% 18%, rgba(99, 102, 241, 0.12), transparent 38%);
+    }
+    .checkerboard-subtle {
+      background-color: #181629;
+      background-image:
+        linear-gradient(45deg, #221f38 25%, transparent 25%),
+        linear-gradient(-45deg, #221f38 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #221f38 75%),
+        linear-gradient(-45deg, transparent 75%, #221f38 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    .stage-checker {
+      background-color: #1c192e;
+      background-image:
+        linear-gradient(45deg, #292542 25%, transparent 25%),
+        linear-gradient(-45deg, #292542 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #292542 75%),
+        linear-gradient(-45deg, transparent 75%, #292542 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    }
+    .stage-neutral { background: #181629; }
+    .stage-light { background: #f4f1ea; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #121020; }
+    ::-webkit-scrollbar-thumb { background: #37305c; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4c437c; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-50 selection:bg-sunny-400 selection:text-tavern-950">
+
+  <!-- 상단 헤더 -->
+  <header class="sticky top-0 z-30 bg-tavern-950/90 backdrop-blur-md border-b border-tavern-700/80">
+    <div class="max-w-[1720px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-sunny-300 via-amber-400 to-orange-500 text-tavern-950 flex items-center justify-center shadow-lg shadow-amber-500/20">
+          <i data-lucide="palette" class="w-5 h-5 stroke-[2.5]"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-black tracking-tight text-white">Casual Hand-Painted Icon Studio</h1>
+            <span class="px-2 py-0.5 text-[10px] font-black rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">Pure Cutout PNG</span>
+          </div>
+          <p class="text-[11px] text-indigo-200/75 hidden sm:block">배경·후광 0% 캐주얼 핸드페인팅 퀄업 · 동일 속성 재베리(Re) · UI 미리보기 & 회전 시트</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-tavern-900 border border-tavern-700 text-xs font-bold text-indigo-100 cursor-pointer hover:border-indigo-400/50 transition">
+          <input id="autoTrimToggle" type="checkbox" checked class="accent-sunny-400 rounded" />
+          <span>여백 자동 트림 저장</span>
+        </label>
+
+        <button type="button" id="openInventoryModalBtn" class="px-3 py-1.5 rounded-xl bg-tavern-900 hover:bg-tavern-800 border border-tavern-700 text-xs font-extrabold text-indigo-100 flex items-center gap-1.5 transition">
+          <i data-lucide="backpack" class="w-3.5 h-3.5 text-sunny-300"></i>
+          <span>인게임 슬롯 적용</span>
+        </button>
+
+        <button type="button" id="downloadAllBtn" class="px-3.5 py-1.5 rounded-xl bg-sunny-400 hover:bg-sunny-300 text-tavern-950 text-xs font-black flex items-center gap-1.5 shadow-md shadow-amber-500/20 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+          <span>전체 베리 일괄 저장</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- 메인 스튜디오 12컬럼 그리드 (좌측 3 : 중앙 4 : 우측 5 큰 화면 3단 배치) -->
+  <main class="flex-1 w-full max-w-[1720px] mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- [좌측 컬럼] 러프 스케치 / 아이콘 입력 패드 (3 cols) -->
+    <div class="lg:col-span-3 flex flex-col gap-4">
+      <section class="rounded-3xl bg-tavern-900/90 border border-tavern-700/80 p-4 shadow-xl flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-xl bg-sunny-400 text-tavern-950 text-xs font-black flex items-center justify-center shadow">1</span>
+            <h2 class="text-sm font-extrabold text-white">아이콘 첨부 / 러프 스케치</h2>
+          </div>
+
+          <div class="flex items-center bg-tavern-950 p-1 rounded-xl border border-tavern-700">
+            <button type="button" id="modeUploadBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-sunny-400 text-tavern-950 transition">첨부</button>
+            <button type="button" id="modeDrawBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-indigo-200 hover:text-white transition">스케치</button>
+          </div>
+        </div>
+
+        <!-- 입력 캔버스 영역 -->
+        <div id="inputDropZone" class="relative w-full aspect-square max-h-[290px] mx-auto rounded-2xl overflow-hidden border-2 border-dashed border-indigo-400/40 hover:border-sunny-400 checkerboard-subtle transition group shadow-inner">
+          <canvas id="iconCanvas" class="w-full h-full block cursor-crosshair touch-none"></canvas>
+          <input id="fileInput" type="file" accept="image/*" class="hidden" />
+
+          <!-- 우측 상단 액션 아이콘 -->
+          <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-10">
+            <button type="button" id="pasteCanvasBtn" title="클립보드 붙여넣기 (Ctrl+V)" class="w-8 h-8 rounded-xl bg-tavern-950/90 hover:bg-sunny-400 text-indigo-100 hover:text-tavern-950 border border-tavern-700 flex items-center justify-center shadow transition">
+              <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" id="uploadTriggerBtn" title="이미지 파일 불러오기" class="w-8 h-8 rounded-xl bg-tavern-950/90 hover:bg-sunny-400 text-indigo-100 hover:text-tavern-950 border border-tavern-700 flex items-center justify-center shadow transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" id="clearCanvasBtn" title="캔버스 비우기" class="w-8 h-8 rounded-xl bg-tavern-950/90 hover:bg-rose-500 text-indigo-100 hover:text-white border border-tavern-700 flex items-center justify-center shadow transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- 빈 캔버스 안내 오버레이 -->
+          <div id="emptyCanvasHint" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 pointer-events-none">
+            <div class="w-11 h-11 rounded-2xl bg-tavern-900/90 border border-tavern-700 flex items-center justify-center text-sunny-300 mb-2 shadow">
+              <i data-lucide="image-plus" class="w-5 h-5"></i>
+            </div>
+            <p class="text-xs font-extrabold text-white">아이콘 드롭 · Ctrl+V 붙여넣기</p>
+            <p class="text-[10px] text-indigo-200/75 mt-0.5">또는 아래 프리셋 클릭 / 스케치 모드</p>
+          </div>
+
+          <!-- 우측 하단 동일 속성 재베리(Re) 빠른 실행 버튼 -->
+          <button type="button" id="quickReVariateCanvasBtn" title="현재 캔버스 아이콘으로 동일 속성 재베리" class="hidden absolute bottom-2.5 right-2.5 z-10 px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-tavern-950 text-[11px] font-black shadow-lg flex items-center gap-1 transition">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+            <span>Re</span>
+          </button>
+        </div>
+
+        <!-- 스케치 툴바 (스케치 모드 시 노출) -->
+        <div id="sketchToolbar" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-tavern-950 border border-tavern-700">
+          <div class="flex items-center gap-1.5" id="swatchPalette">
+            <button type="button" data-color="#ef4444" class="swatch-btn w-5 h-5 rounded-full bg-red-500 ring-2 ring-white"></button>
+            <button type="button" data-color="#facc15" class="swatch-btn w-5 h-5 rounded-full bg-yellow-400"></button>
+            <button type="button" data-color="#38bdf8" class="swatch-btn w-5 h-5 rounded-full bg-sky-400"></button>
+            <button type="button" data-color="#4ade80" class="swatch-btn w-5 h-5 rounded-full bg-emerald-400"></button>
+            <button type="button" data-color="#c084fc" class="swatch-btn w-5 h-5 rounded-full bg-purple-400"></button>
+            <button type="button" data-color="#f8fafc" class="swatch-btn w-5 h-5 rounded-full bg-slate-100"></button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" id="brushToolBtn" class="px-2 py-1 rounded-lg bg-sunny-400 text-tavern-950 text-[10px] font-black">펜</button>
+            <button type="button" id="eraserToolBtn" class="px-2 py-1 rounded-lg bg-tavern-800 text-indigo-200 text-[10px] font-bold">지우개</button>
+            <button type="button" id="undoStrokeBtn" class="px-2 py-1 rounded-lg bg-tavern-800 text-indigo-200 text-[10px] font-bold">Undo</button>
+          </div>
+        </div>
+
+        <!-- 배경 자동 제거 옵션 바 -->
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-tavern-950/90 border border-tavern-700/80 text-xs">
+          <label class="flex items-center gap-2 font-bold text-indigo-100 cursor-pointer">
+            <input id="autoKeyBgToggle" type="checkbox" checked class="accent-sunny-400 rounded" />
+            <span>첨부 이미지 배경 자동 누끼 제거</span>
+          </label>
+          <span class="text-[11px] font-extrabold text-emerald-300">Alpha 0%</span>
+        </div>
+
+        <!-- 캐주얼 모험가 아이템 프리셋 5종 -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-indigo-100">캐주얼 모험가 아이템 프리셋</span>
+            <span class="text-[11px] font-bold text-sunny-300">1클릭 테스트</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5" id="presetGrid">
+            <button type="button" data-preset="potion" class="preset-btn flex flex-col items-center gap-1 p-2 rounded-2xl bg-tavern-950 hover:bg-tavern-800 border border-tavern-700 hover:border-sunny-400 transition">
+              <span class="text-lg">🧪</span>
+              <span class="text-[10px] font-bold text-indigo-100 text-center leading-tight">빨간 물약</span>
+            </button>
+            <button type="button" data-preset="chest" class="preset-btn flex flex-col items-center gap-1 p-2 rounded-2xl bg-tavern-950 hover:bg-tavern-800 border border-tavern-700 hover:border-sunny-400 transition">
+              <span class="text-lg">🧰</span>
+              <span class="text-[10px] font-bold text-indigo-100 text-center leading-tight">보물상자</span>
+            </button>
+            <button type="button" data-preset="sword" class="preset-btn flex flex-col items-center gap-1 p-2 rounded-2xl bg-tavern-950 hover:bg-tavern-800 border border-tavern-700 hover:border-sunny-400 transition">
+              <span class="text-lg">⚔️</span>
+              <span class="text-[10px] font-bold text-indigo-100 text-center leading-tight">별빛 검</span>
+            </button>
+            <button type="button" data-preset="crown" class="preset-btn flex flex-col items-center gap-1 p-2 rounded-2xl bg-tavern-950 hover:bg-tavern-800 border border-tavern-700 hover:border-sunny-400 transition">
+              <span class="text-lg">👑</span>
+              <span class="text-[10px] font-bold text-indigo-100 text-center leading-tight">보석 왕관</span>
+            </button>
+            <button type="button" data-preset="staff" class="preset-btn flex flex-col items-center gap-1 p-2 rounded-2xl bg-tavern-950 hover:bg-tavern-800 border border-tavern-700 hover:border-sunny-400 transition">
+              <span class="text-lg">🪄</span>
+              <span class="text-[10px] font-bold text-indigo-100 text-center leading-tight">캔디 지팡이</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 배경 없는 순수 아이콘 & 동일 속성 재베리 안내 카드 -->
+      <section class="rounded-3xl bg-gradient-to-br from-tavern-850 to-indigo-950/80 border border-tavern-700/80 p-4 shadow-lg">
+        <div class="flex items-center gap-2 mb-1.5">
+          <i data-lucide="sparkles" class="w-4 h-4 text-sunny-300"></i>
+          <h3 class="text-xs font-extrabold text-sunny-300">배경 없는 순수 아이콘 & 동일 속성 재베리</h3>
+        </div>
+        <ul class="text-[11px] text-indigo-100/90 space-y-1.5 leading-relaxed">
+          <li>• <strong>외부 배경·후광 0%:</strong> 사각 배경판 없이 오직 아이콘 실루엣 내부만 렌더링됩니다.</li>
+          <li>• <strong>동일 속성 재베리(Re):</strong> 시안을 선택해 캔버스 우측 하단 <span class="text-sunny-300 font-bold">Re</span> 버튼으로 같은 속성의 디테일 변주를 이어갈 수 있습니다.</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- [중앙 컬럼] 캐주얼 화풍 · 퀄업 단계 · 디자인 베리에이션 설정 (4 cols) -->
+    <div class="lg:col-span-4 flex flex-col gap-4">
+
+      <!-- [STEP 2] 레퍼런스 기반 캐주얼 핸드페인팅 화풍 프리셋 6종 -->
+      <section class="rounded-3xl bg-tavern-900/90 border border-tavern-700/80 p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-xl bg-sunny-400 text-tavern-950 text-xs font-black flex items-center justify-center shadow">2</span>
+            <h2 class="text-sm font-extrabold text-white">캐주얼 핸드페인팅 화풍</h2>
+          </div>
+          <span id="artStyleBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-sunny-400/20 text-sunny-300 border border-sunny-400/40">킹덤러쉬 동화풍</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2" id="artStyleGroup">
+          <button type="button" data-style="kingdom" class="artstyle-btn active text-left p-2.5 rounded-2xl border-2 border-sunny-400 bg-sunny-400/15 transition">
+            <div class="text-xs font-extrabold text-white">킹덤러쉬 / 동화풍 브러시</div>
+            <div class="text-[10px] text-sunny-200 font-medium mt-0.5">산뜻한 아크릴 붓터치 · 따뜻한 색감</div>
+          </button>
+
+          <button type="button" data-style="hearthstone_casual" class="artstyle-btn text-left p-2.5 rounded-2xl border border-tavern-700 bg-tavern-950/70 hover:border-indigo-400/50 transition">
+            <div class="text-xs font-extrabold text-indigo-100">하스스톤 선술집 캐주얼</div>
+            <div class="text-[10px] text-indigo-300/80 mt-0.5">통통한 금장 베벨 · 유쾌한 붓질</div>
+          </button>
+
+          <button type="button" data-style="supercell" class="artstyle-btn text-left p-2.5 rounded-2xl border border-tavern-700 bg-tavern-950/70 hover:border-indigo-400/50 transition">
+            <div class="text-xs font-extrabold text-indigo-100">슈퍼셀 / 통통 브러시</div>
+            <div class="text-[10px] text-indigo-300/80 mt-0.5">두툼한 컬러 외곽선 · 말랑한 광택</div>
+          </button>
+
+          <button type="button" data-style="alchemy_glass" class="artstyle-btn text-left p-2.5 rounded-2xl border border-tavern-700 bg-tavern-950/70 hover:border-indigo-400/50 transition">
+            <div class="flex items-center gap-1">
+              <span class="text-xs font-extrabold text-indigo-100">연금술 발광 글래스</span>
+              <span class="px-1.5 py-0.2 text-[9px] font-black rounded bg-sky-400/20 text-sky-300 border border-sky-400/40">Ref</span>
+            </div>
+            <div class="text-[10px] text-indigo-300/80 mt-0.5">다면체 유리 · 내부 발광 액체 · 태그</div>
+          </button>
+
+          <button type="button" data-style="mystic_relic" class="artstyle-btn text-left p-2.5 rounded-2xl border border-tavern-700 bg-tavern-950/70 hover:border-indigo-400/50 transition">
+            <div class="flex items-center gap-1">
+              <span class="text-xs font-extrabold text-indigo-100">미스틱 조각 & 유물</span>
+              <span class="px-1.5 py-0.2 text-[9px] font-black rounded bg-amber-400/20 text-amber-300 border border-amber-400/40">Ref</span>
+            </div>
+            <div class="text-[10px] text-indigo-300/80 mt-0.5">조형적 베벨 · 소용돌이 광채 · 림라이트</div>
+          </button>
+
+          <button type="button" data-style="guild_prop" class="artstyle-btn text-left p-2.5 rounded-2xl border border-tavern-700 bg-tavern-950/70 hover:border-indigo-400/50 transition">
+            <div class="flex items-center gap-1">
+              <span class="text-xs font-extrabold text-indigo-100">모험가 길드 2.5D 프롭</span>
+              <span class="px-1.5 py-0.2 text-[9px] font-black rounded bg-emerald-400/20 text-emerald-300 border border-emerald-400/40">Ref</span>
+            </div>
+            <div class="text-[10px] text-indigo-300/80 mt-0.5">단단한 외곽선 · 가죽·석재·금속 면분할</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- [STEP 3] 퀄업 디테일 단계 선택 -->
+      <section class="rounded-3xl bg-tavern-900/90 border border-tavern-700/80 p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-xl bg-sunny-400 text-tavern-950 text-xs font-black flex items-center justify-center shadow">3</span>
+            <h2 class="text-sm font-extrabold text-white">퀄업 디테일 단계</h2>
+          </div>
+          <span class="text-[11px] text-indigo-300">원하는 완성도 선택</span>
+        </div>
+
+        <div class="flex flex-col gap-2" id="qualityLevelGroup">
+          <button type="button" data-level="1" class="level-btn flex items-center justify-between p-2.5 rounded-2xl border border-tavern-700 bg-tavern-950/70 hover:border-indigo-400/50 transition text-left">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2 py-0.5 rounded-lg bg-tavern-800 text-indigo-200 text-[10px] font-black">LV.1</span>
+              <div>
+                <div class="text-xs font-extrabold text-white">깔끔한 툰 셰이딩 (Clean Toon)</div>
+                <div class="text-[10px] text-indigo-300/80">둥근 컬러 선화와 산뜻한 셀 명암 정리</div>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" data-level="2" class="level-btn active flex items-center justify-between p-2.5 rounded-2xl border-2 border-sunny-400 bg-sunny-400/15 transition text-left">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2 py-0.5 rounded-lg bg-sunny-400 text-tavern-950 text-[10px] font-black">LV.2</span>
+              <div>
+                <div class="text-xs font-extrabold text-white">통통한 핸드페인팅 붓터치 (Painterly)</div>
+                <div class="text-[10px] text-sunny-200">손맛 나는 브러시 결, 베벨 하이라이트 & 탱글 광택</div>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" data-level="3" class="level-btn flex items-center justify-between p-2.5 rounded-2xl border border-tavern-700 bg-tavern-950/70 hover:border-indigo-400/50 transition text-left">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2 py-0.5 rounded-lg bg-tavern-800 text-indigo-200 text-[10px] font-black">LV.3</span>
+              <div>
+                <div class="text-xs font-extrabold text-white">하이엔드 캐주얼 재질 & 광택 (High-Density)</div>
+                <div class="text-[10px] text-indigo-300/80">외부 배경 잡음 없이 내부 유리·금속·보석 광택 극대화</div>
+              </div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- [STEP 4] 캐주얼 디자인 베리에이션 & 실행 -->
+      <section class="rounded-3xl bg-tavern-900/90 border border-tavern-700/80 p-4 shadow-xl flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-xl bg-sunny-400 text-tavern-950 text-xs font-black flex items-center justify-center shadow">4</span>
+            <h2 class="text-sm font-extrabold text-white">캐주얼 디자인 베리에이션</h2>
+          </div>
+
+          <div class="flex items-center bg-tavern-950 p-0.5 rounded-xl border border-tavern-700 text-[11px]" id="varCountToggleGroup">
+            <button type="button" data-count="3" class="varcount-btn px-2 py-1 rounded-lg font-semibold text-indigo-200 hover:text-white transition">3종</button>
+            <button type="button" data-count="4" class="varcount-btn active px-2 py-1 rounded-lg font-extrabold bg-sunny-400 text-tavern-950 transition">4종</button>
+          </div>
+        </div>
+
+        <!-- 3종 테마 카드 -->
+        <div class="grid grid-cols-1 gap-2" id="themePresetGroup">
+          <button type="button" data-theme="vivid_element" class="theme-btn active flex items-center justify-between p-2.5 rounded-2xl border-2 border-sunny-400 bg-sunny-400/15 transition text-left">
+            <div>
+              <div class="text-xs font-extrabold text-white">화사한 속성 베리 (Bright Elements)</div>
+              <div class="text-[10px] text-sunny-200">딸기 화염 · 소다 빙결 · 새싹 자연 · 레몬 빛</div>
+            </div>
+            <i data-lucide="wand-2" class="w-4 h-4 text-sunny-300 shrink-0"></i>
+          </button>
+
+          <button type="button" data-theme="rpg_grade" class="theme-btn flex items-center justify-between p-2.5 rounded-2xl border border-tavern-700 bg-tavern-950/70 hover:border-indigo-400/50 transition text-left">
+            <div>
+              <div class="text-xs font-extrabold text-indigo-100">모험가 등급 베리 (Adventurer Tiers)</div>
+              <div class="text-[10px] text-indigo-300/80">나무 초보 · 청동 모험가 · 에메랄드 영웅 · 황금 전설</div>
+            </div>
+            <i data-lucide="award" class="w-4 h-4 text-indigo-300 shrink-0"></i>
+          </button>
+
+          <button type="button" data-theme="world_concept" class="theme-btn flex items-center justify-between p-2.5 rounded-2xl border border-tavern-700 bg-tavern-950/70 hover:border-indigo-400/50 transition text-left">
+            <div>
+              <div class="text-xs font-extrabold text-indigo-100">컨셉 테마 베리 (Fantasy Worlds)</div>
+              <div class="text-[10px] text-indigo-300/80">왕실 기사단 · 숲속 요정 · 해적 보물 · 마법 학교</div>
+            </div>
+            <i data-lucide="compass" class="w-4 h-4 text-indigo-300 shrink-0"></i>
+          </button>
+        </div>
+
+        <!-- 기획 리스트업 우선 적용 패널 (최대 50개 지원) -->
+        <div class="rounded-2xl bg-tavern-950/90 border border-tavern-700/90 p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="flex items-center gap-2 text-xs font-extrabold text-white cursor-pointer select-none">
+              <input id="usePlanListToggle" type="checkbox" class="accent-sunny-400 rounded w-3.5 h-3.5" />
+              <span>기획 리스트업 우선 적용</span>
+              <span id="planListCountBadge" class="px-1.5 py-0.5 text-[10px] font-black rounded-full bg-sunny-400/20 text-sunny-300 border border-sunny-400/40">2개</span>
+            </label>
+            <div class="flex items-center gap-1">
+              <button type="button" id="toggleBulkPlanBtn" class="px-2 py-1 rounded-lg bg-tavern-800 hover:bg-tavern-700 text-indigo-100 hover:text-white text-[10px] font-bold border border-tavern-700 transition">
+                일괄 입력
+              </button>
+              <button type="button" id="addPlanItemBtn" class="px-2 py-1 rounded-lg bg-sunny-400/20 hover:bg-sunny-400 text-sunny-300 hover:text-tavern-950 text-[10px] font-black border border-sunny-400/40 flex items-center gap-0.5 transition">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+                <span>항목 추가</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="text-[10px] text-indigo-300/80 leading-snug">
+            기획 항목을 추가하면 위 테마 대신 <span class="text-sunny-300 font-bold">기획 리스트업 목록대로(최대 50개)</span> 베리에이션을 생성합니다.
+          </p>
+
+          <!-- 줄 단위 일괄 붙여넣기 패널 (토글) -->
+          <div id="bulkPlanPasteBox" class="hidden flex flex-col gap-1.5 p-2 rounded-xl bg-tavern-900 border border-sunny-400/40">
+            <textarea
+              id="bulkPlanTextarea"
+              rows="3"
+              placeholder="한 줄에 하나씩 최대 50개 입력 (예:&#10;회복 물약 / 붉은 하트 액체와 금장 마개&#10;마나 영약 / 푸른 얼음 결정과 은빛 라벨)"
+              class="w-full rounded-lg bg-tavern-950 border border-tavern-700 focus:border-sunny-400 text-[10px] text-white placeholder-indigo-300/40 p-1.5 outline-none resize-none"
+            ></textarea>
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] text-indigo-300/70">구분자: <code class="text-sunny-300">/</code>, <code class="text-sunny-300">|</code>, <code class="text-sunny-300">-</code></span>
+              <div class="flex items-center gap-1">
+                <button type="button" id="cancelBulkPlanBtn" class="px-2 py-0.5 rounded bg-tavern-800 text-[10px] font-bold text-indigo-200">취소</button>
+                <button type="button" id="applyBulkPlanBtn" class="px-2 py-0.5 rounded bg-sunny-400 text-[10px] font-black text-tavern-950">반영</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 등록된 기획 아이템 리스트 컨테이너 -->
+          <div id="planItemsContainer" class="flex flex-col gap-1.5 max-h-[210px] overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <input
+          id="extraPromptInput"
+          type="text"
+          placeholder="추가 요청 (예: 탱글한 하이라이트 강조, 별빛 반짝이)"
+          class="w-full rounded-xl bg-tavern-950 border border-tavern-700 focus:border-sunny-400 text-xs text-white placeholder-indigo-300/50 px-3 py-2.5 outline-none transition"
+        />
+
+        <button
+          id="runGenerationBtn"
+          type="button"
+          class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sunny-300 via-amber-400 to-orange-400 hover:from-yellow-200 hover:via-amber-300 hover:to-orange-300 text-tavern-950 font-black text-sm shadow-xl shadow-amber-500/25 flex items-center justify-center gap-2 transition active:scale-[0.99]"
+        >
+          <i data-lucide="scissors" class="w-4 h-4 stroke-[2.6]"></i>
+          <span id="runBtnLabel">배경 없는 아이콘 생성하기 (4종)</span>
+        </button>
+      </section>
+    </div>
+
+    <!-- [우측 컬럼] 순수 아이콘 베리에이션 & 3단계 공정 뷰어 (5 cols) -->
+    <div class="lg:col-span-5 flex flex-col gap-4">
+
+      <!-- 결과 뷰어 상단 컨트롤 바 -->
+      <div class="rounded-3xl bg-tavern-900/90 border border-tavern-700/80 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-xl">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h2 class="text-sm font-extrabold text-white">배경 없는 순수 아이콘 결과</h2>
+              <span id="generationDepthBadge" class="hidden px-2 py-0.5 text-[10px] font-black rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">2세대 동일 속성 파생</span>
+            </div>
+            <p id="gallerySubStatus" class="text-[11px] text-indigo-200/80">배경 박스·후광 없이 투명 배경 PNG로 추출됩니다</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="returnInitialGalleryBtn" class="hidden px-2.5 py-1 rounded-xl bg-amber-400/20 hover:bg-amber-400 text-amber-200 hover:text-tavern-950 border border-amber-400/50 text-[11px] font-extrabold flex items-center gap-1 transition">
+            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+            <span>첫 화면 베리</span>
+          </button>
+
+          <!-- 배경 뷰 전환 -->
+          <div class="flex items-center bg-tavern-950 p-1 rounded-xl border border-tavern-700 text-[11px]" id="previewStageToggleGroup">
+            <button type="button" data-stage="neutral" class="stage-toggle-btn active px-2 py-1 rounded-lg font-extrabold bg-tavern-700 text-white transition">기본 뷰</button>
+            <button type="button" data-stage="checker" class="stage-toggle-btn px-2 py-1 rounded-lg font-semibold text-indigo-200 hover:text-white transition">투명 체크</button>
+            <button type="button" data-stage="light" class="stage-toggle-btn px-2 py-1 rounded-lg font-semibold text-indigo-200 hover:text-white transition">밝은 뷰</button>
+          </div>
+
+          <!-- 뷰 모드 전환 -->
+          <div class="flex items-center bg-tavern-950 p-1 rounded-xl border border-tavern-700 text-xs">
+            <button type="button" id="viewVariationsTab" class="px-2.5 py-1 rounded-lg font-extrabold bg-sunny-400 text-tavern-950 transition">
+              베리에이션
+            </button>
+            <button type="button" id="viewPipelineTab" class="px-2.5 py-1 rounded-lg font-semibold text-indigo-200 hover:text-white transition">
+              3단계 공정
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 메인 결과 표시 컨테이너 -->
+      <div class="relative flex-1 min-h-[600px] rounded-3xl bg-tavern-900/75 border border-tavern-700/80 p-4 sm:p-5 shadow-2xl flex flex-col">
+
+        <!-- 초기 빈 상태 -->
+        <div id="emptyGalleryState" class="flex-1 flex flex-col items-center justify-center text-center p-6">
+          <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-emerald-400/20 to-amber-400/20 border-2 border-sunny-400/40 flex items-center justify-center mb-4 text-sunny-300 shadow-lg">
+            <i data-lucide="scissors" class="w-8 h-8"></i>
+          </div>
+          <h3 class="text-base font-black text-white mb-1.5">배경 없는 순수 아이콘 전용 스튜디오</h3>
+          <p class="text-xs text-indigo-200/85 max-w-md leading-relaxed mb-5">
+            배경 박스, 바깥쪽 후광, 잡음 없이 <span class="text-sunny-300 font-bold">오직 아이콘 오브젝트 자체만</span> 캐주얼 핸드페인팅 화풍으로 퀄업하고 투명 PNG로 추출합니다.
+          </p>
+          <button type="button" id="quickDemoBtn" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-sunny-300 to-amber-400 hover:from-yellow-200 hover:to-amber-300 text-tavern-950 text-xs font-black flex items-center gap-2 shadow-lg transition">
+            <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+            <span>'빨간 물약' 배경 없는 아이콘 즉시 생성하기</span>
+          </button>
+        </div>
+
+        <!-- [뷰 1] 2x2 베리에이션 갤러리 -->
+        <div id="variationResultsGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+        <!-- [뷰 2] 3단계 캐주얼 파이프라인 시트 -->
+        <div id="pipelineSheetView" class="hidden flex-1 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-black text-white" id="pipelineTitle">3단계 핸드페인팅 제작 공정 시트</h3>
+              <p class="text-[11px] text-indigo-300">STEP 01 정돈된 컬러 선화 → STEP 02 플랫 밑색 & 앰비언트 음영 → STEP 03 최종 붓터치 & 광택</p>
+            </div>
+            <button type="button" id="downloadPipelineSheetBtn" class="px-3 py-1.5 rounded-xl bg-sunny-400 hover:bg-sunny-300 text-tavern-950 text-xs font-black flex items-center gap-1.5 shadow transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>3단계 시트 PNG 저장</span>
+            </button>
+          </div>
+          <div id="pipelineCardsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1"></div>
+        </div>
+
+        <!-- 로딩 오버레이 -->
+        <div id="loadingOverlay" class="hidden absolute inset-0 z-20 rounded-3xl bg-tavern-950/85 backdrop-blur-sm flex flex-col items-center justify-center text-center p-6">
+          <div class="w-12 h-12 rounded-2xl border-4 border-sunny-400/30 border-t-sunny-400 animate-spin mb-3"></div>
+          <p id="loadingHeadline" class="text-sm font-black text-white">배경 없는 캐주얼 아이콘 렌더링 중...</p>
+          <p id="loadingSubline" class="text-xs text-indigo-200/80 mt-1">실루엣 내부 붓터치와 하이라이트를 정교하게 채색하고 있습니다</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- [모달 1] UI 미리보기 (프레임 · 등급 배지 · 가독성 텍스트 재배치) -->
+  <div id="uiPreviewModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl rounded-3xl bg-tavern-900 border border-tavern-700 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 border-b border-tavern-700 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="layout-template" class="w-4 h-4 text-emerald-300"></i>
+          <h3 class="text-sm font-black text-white">UI 미리보기 · 등급 프레임 & 텍스트 재배치</h3>
+        </div>
+        <button type="button" id="closeUiPreviewModalBtn" class="p-1.5 rounded-xl hover:bg-tavern-800 text-indigo-200 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-5 overflow-y-auto">
+        <div class="rounded-2xl stage-checker border border-tavern-700 p-4 flex items-center justify-center">
+          <canvas id="uiPreviewCanvas" width="420" height="460" class="max-w-full h-auto rounded-xl shadow-lg"></canvas>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div>
+            <label class="text-[11px] font-extrabold text-indigo-200 block mb-1">UI 레이아웃 타입</label>
+            <div class="grid grid-cols-3 gap-1.5" id="uiLayoutGroup">
+              <button type="button" data-layout="slot" class="ui-layout-btn active py-2 rounded-xl bg-sunny-400 text-tavern-950 text-xs font-black">인벤토리 슬롯</button>
+              <button type="button" data-layout="card" class="ui-layout-btn py-2 rounded-xl bg-tavern-950 border border-tavern-700 text-indigo-200 text-xs font-bold">상점 카드</button>
+              <button type="button" data-layout="hud" class="ui-layout-btn py-2 rounded-xl bg-tavern-950 border border-tavern-700 text-indigo-200 text-xs font-bold">스킬 HUD</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-extrabold text-indigo-200 block mb-1">프레임 등급 재질</label>
+            <div class="grid grid-cols-4 gap-1.5" id="uiFrameTierGroup">
+              <button type="button" data-tier="legend" class="ui-tier-btn active py-1.5 rounded-xl bg-amber-400/20 border border-amber-400 text-amber-300 text-[11px] font-black">전설 황금</button>
+              <button type="button" data-tier="epic" class="ui-tier-btn py-1.5 rounded-xl bg-tavern-950 border border-tavern-700 text-purple-300 text-[11px] font-bold">영웅 자수정</button>
+              <button type="button" data-tier="rare" class="ui-tier-btn py-1.5 rounded-xl bg-tavern-950 border border-tavern-700 text-sky-300 text-[11px] font-bold">희귀 크리스탈</button>
+              <button type="button" data-tier="wood" class="ui-tier-btn py-1.5 rounded-xl bg-tavern-950 border border-tavern-700 text-emerald-300 text-[11px] font-bold">모험가 우드</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-bold text-indigo-300 block mb-1">상단 등급 배지</label>
+              <input id="uiBadgeTextInput" type="text" value="LEGENDARY" class="w-full rounded-xl bg-tavern-950 border border-tavern-700 px-2.5 py-1.5 text-xs text-white font-bold outline-none focus:border-sunny-400" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-indigo-300 block mb-1">수량 / 강화 표기</label>
+              <input id="uiCountTextInput" type="text" value="+9  x1" class="w-full rounded-xl bg-tavern-950 border border-tavern-700 px-2.5 py-1.5 text-xs text-white font-bold outline-none focus:border-sunny-400" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[10px] font-bold text-indigo-300 block mb-1">아이템 메인 타이틀</label>
+            <input id="uiTitleTextInput" type="text" value="고대 모험가의 비약" class="w-full rounded-xl bg-tavern-950 border border-tavern-700 px-2.5 py-1.5 text-xs text-white font-bold outline-none focus:border-sunny-400" />
+          </div>
+
+          <div>
+            <label class="text-[10px] font-bold text-indigo-300 block mb-1">하단 효과 설명</label>
+            <input id="uiSubTextInput" type="text" value="체력 및 마력 즉시 100% 회복" class="w-full rounded-xl bg-tavern-950 border border-tavern-700 px-2.5 py-1.5 text-xs text-indigo-100 outline-none focus:border-sunny-400" />
+          </div>
+
+          <button type="button" id="downloadUiCompositeBtn" class="mt-auto w-full py-3 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-tavern-950 text-xs font-black flex items-center justify-center gap-1.5 shadow-lg transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>UI 합성 투명 PNG 저장</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- [모달 2] 10프레임 연속 회전 스프라이트 시트 -->
+  <div id="rotationSheetModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl rounded-3xl bg-tavern-900 border border-tavern-700 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 border-b border-tavern-700 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="rotate-3d" class="w-4 h-4 text-sky-300"></i>
+          <h3 class="text-sm font-black text-white">10프레임 연속 회전 턴테이블 & 스프라이트 시트</h3>
+        </div>
+        <button type="button" id="closeRotationModalBtn" class="p-1.5 rounded-xl hover:bg-tavern-800 text-indigo-200 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 flex flex-col gap-4 overflow-y-auto">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-5 rounded-2xl stage-checker border border-tavern-700 p-4 flex flex-col items-center justify-center">
+            <canvas id="turntablePreviewCanvas" width="240" height="240" class="w-48 h-48"></canvas>
+            <span id="turntableAngleLabel" class="mt-2 px-2.5 py-0.5 rounded-full bg-tavern-950 border border-tavern-700 text-[11px] font-black text-sunny-300">0° 실시간 회전</span>
+          </div>
+
+          <div class="md:col-span-7 flex flex-col gap-3">
+            <div>
+              <div class="flex justify-between text-xs font-bold text-indigo-100 mb-1">
+                <span>입체 돌출 두께감</span>
+                <span id="extrudeDepthVal" class="text-sunny-300">20px</span>
+              </div>
+              <input id="extrudeDepthSlider" type="range" min="6" max="44" value="20" class="w-full accent-sunny-400" />
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="toggleTurntablePlayBtn" class="px-3.5 py-2 rounded-xl bg-tavern-950 border border-tavern-700 text-xs font-extrabold text-white flex items-center gap-1.5">
+                <i data-lucide="pause" class="w-3.5 h-3.5 text-sunny-300"></i>
+                <span>회전 일시정지</span>
+              </button>
+              <button type="button" id="downloadRotationSpriteBtn" class="px-4 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-tavern-950 text-xs font-black flex items-center gap-1.5 shadow">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>10프레임 가로 스프라이트 시트 PNG 저장</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-extrabold text-indigo-200 mb-2">10프레임 연속 각도 시퀀스 (0° → 180°)</div>
+          <div id="rotationFramesStrip" class="grid grid-cols-5 sm:grid-cols-10 gap-2 p-3 rounded-2xl stage-checker border border-tavern-700"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- [모달 3] 인게임 인벤토리 슬롯 적용 미리보기 -->
+  <div id="inventoryModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-3xl bg-tavern-900 border border-tavern-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-tavern-700 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="backpack" class="w-4 h-4 text-sunny-300"></i>
+          <h3 class="text-sm font-black text-white">인게임 인벤토리 & 전투 HUD 축소 시인성 검증</h3>
+        </div>
+        <button type="button" id="closeInventoryModalBtn" class="p-1.5 rounded-xl hover:bg-tavern-800 text-indigo-200 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 flex flex-col gap-4">
+        <div id="inventorySlotsGrid" class="grid grid-cols-4 gap-3"></div>
+        <div class="rounded-2xl bg-tavern-950 border border-tavern-700 p-3 flex items-center justify-between">
+          <span class="text-xs font-bold text-indigo-200">모바일 전투 퀵슬롯 56px 배율 체크</span>
+          <div id="hudQuickSlotsRow" class="flex items-center gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const apiKey = "";
+    const STORAGE_META_KEY = 'casual_icon_studio_meta_v4';
+    const IDB_NAME = 'CasualIconStudioDB';
+    const IDB_STORE = 'workspace_blobs';
+    const MAX_PLAN_ITEMS = 50;
+
+    const ART_STYLES = {
+      kingdom: {
+        label: '킹덤러쉬 동화풍',
+        prompt: 'Kingdom Rush hand-painted storybook 2D game icon, crisp dark-brown ink outline, chunky rounded bevels, warm acrylic brush strokes, vibrant saturated colors, juicy specular highlights, isolated single game item on pure solid white #FFFFFF background, zero background scenery, zero outer glow'
+      },
+      hearthstone_casual: {
+        label: '하스스톤 선술집',
+        prompt: 'Hearthstone tavern casual 2D prop icon, bold sculpted golden bevels, painterly brush texture, warm bounce light and cool violet-teal shadows, isolated single game item on pure solid white #FFFFFF background, zero background frame, zero outer aura'
+      },
+      supercell: {
+        label: '슈퍼셀 통통 브러시',
+        prompt: 'Supercell Brawl Stars casual 2D game icon style, thick colored outlines, bouncy chunky proportions, smooth glossy highlight bands, cheerful saturated palette, isolated single game item on pure solid white #FFFFFF background, no background elements'
+      },
+      alchemy_glass: {
+        label: '연금술 발광 글래스',
+        prompt: 'Faceted crystal alchemy bottle 2D game icon, translucent refracting glass, glowing internal liquid with tiny bubbles, cork stopper and tied parchment tag, crisp rim light, isolated single game item on pure solid white #FFFFFF background, no dark background'
+      },
+      mystic_relic: {
+        label: '미스틱 조각 & 유물',
+        prompt: 'Sculpted mystic relic 2D game icon, carved stone and metal bevels, swirling arcane energy core, strong warm-to-cool rim lighting, clean silhouette, isolated single game item on pure solid white #FFFFFF background, no background glow'
+      },
+      guild_prop: {
+        label: '모험가 길드 2.5D 프롭',
+        prompt: 'Adventurer guild 2.5D isometric mobile game UI icon, clean bold outlines, distinct planar facets of stitched leather, carved stone, and brushed metal, isolated single game item on pure solid white #FFFFFF background, zero background'
+      }
+    };
+
+    const QUALITY_LEVELS = {
+      1: 'Level 1 clean toon shading, crisp colored lineart, tidy cel-shaded planes, simple clean specular dot',
+      2: 'Level 2 rich painterly hand-painted brushwork, tactile bevel highlights, warm-to-cool hue-shifted shadows, juicy glossy finish',
+      3: 'Level 3 high-density AAA casual game icon polish, intricate material differentiation between glass, metal, wood, and gems, crisp rim highlights, zero background noise'
+    };
+
+    const THEME_PRESETS = {
+      vivid_element: [
+        { code: 'VAR A', title: '딸기 화염 (Ruby Flame)', tint: '#ff4d6d', desc: '따뜻한 루비·코랄 화염 색감과 황금 하이라이트 변주', prompt: 'ruby coral fire element color palette, warm amber highlights, subtle flame motif' },
+        { code: 'VAR B', title: '소다 빙결 (Soda Frost)', tint: '#38bdf8', desc: '청량한 하늘·시안 빙결 색감과 서리 결정 광택 변주', prompt: 'crisp sky-blue cyan ice frost element palette, cool crystalline highlights' },
+        { code: 'VAR C', title: '새싹 자연 (Emerald Leaf)', tint: '#4ade80', desc: '싱그러운 에메랄드·라임 자연 색감과 이슬 광택 변주', prompt: 'fresh emerald leaf nature element palette, dewdrop gloss, organic warmth' },
+        { code: 'VAR D', title: '레몬 빛 (Sunburst Gold)', tint: '#facc15', desc: '화사한 레몬·앰버 성광 색감과 별빛 반사광 변주', prompt: 'radiant lemon gold sunburst light element palette, bright starlight speculars' }
+      ],
+      rpg_grade: [
+        { code: 'TIER 1', title: '나무 초보 (Wooden Novice)', tint: '#a16207', desc: '단정한 원목과 구리 리벳의 모험가 입문 등급 마감', prompt: 'crafted oak wood and matte copper novice tier materials, clean humble finish' },
+        { code: 'TIER 2', title: '청동 모험가 (Bronze Adventurer)', tint: '#ea580c', desc: '묵직한 청동 베벨과 터키석 포인트의 숙련 등급 마감', prompt: 'burnished bronze bevels with small turquoise inlay, adventurer tier polish' },
+        { code: 'TIER 3', title: '에메랄드 영웅 (Emerald Hero)', tint: '#10b981', desc: '은빛 미스릴 테두리와 에메랄드 코어의 영웅 등급 마감', prompt: 'polished silver-mithril trim with vibrant emerald core, heroic tier quality' },
+        { code: 'TIER 4', title: '황금 전설 (Golden Legend)', tint: '#facc15', desc: '고밀도 황금 베벨과 루비·사파이어 보석의 전설 등급 마감', prompt: 'masterwork sculpted gold bevels with faceted ruby gem accents, legendary tier polish' }
+      ],
+      world_concept: [
+        { code: 'WORLD A', title: '왕실 기사단 (Royal Knight)', tint: '#60a5fa', desc: '로열 블루와 백금 문장이 어우러진 기사단 테마 변주', prompt: 'royal knighthood theme, cobalt blue enamel and platinum crest detailing' },
+        { code: 'WORLD B', title: '숲속 요정 (Fairy Grove)', tint: '#f472b6', desc: '벚꽃 핑크와 연둣빛 덩굴이 감싼 요정 숲 테마 변주', prompt: 'enchanted fairy grove theme, blossom pink and tender vine accents' },
+        { code: 'WORLD C', title: '해적 보물 (Pirate Treasure)', tint: '#fb923c', desc: '풍화된 금화와 붉은 반다나 매듭의 해적 보물 테마 변주', prompt: 'pirate treasure theme, warm gold doubloon accents and crimson cloth wrap' },
+        { code: 'WORLD D', title: '마법 학교 (Arcane Academy)', tint: '#c084fc', desc: '신비로운 자수정과 별자리 룬 각인의 마법 학교 테마 변주', prompt: 'arcane magic academy theme, amethyst crystal glow and subtle star rune engravings' }
+      ]
+    };
+
+    const state = {
+      inputMode: 'upload',
+      brushColor: '#ef4444',
+      isEraser: false,
+      isDrawing: false,
+      strokes: [],
+      currentStroke: null,
+      hasInput: false,
+      baseDataUrl: null,
+      artStyle: 'kingdom',
+      qualityLevel: 2,
+      variationCount: 4,
+      usePlanList: false,
+      selectedTheme: 'vivid_element',
+      reVariateCount: 4,
+      planItems: [
+        { name: '회복의 루비 물약', desc: '따뜻한 코랄빛 액체와 코르크 마개' },
+        { name: '마력의 빙결 영약', desc: '청량한 하늘빛 액체와 서리 결정' }
+      ],
+      previewStage: 'neutral',
+      rightViewMode: 'variations',
+      generationDepth: 1,
+      lockedBaseItem: null,
+      initialVariations: [],
+      generatedVariations: [],
+      activePipelineItem: null,
+      activeModalItem: null,
+      uiPreviewLayout: 'slot',
+      uiPreviewTier: 'legend',
+      turntablePlaying: true,
+      turntableAngle: 0,
+      turntableRafId: null
+    };
+
+    const iconCanvas = document.getElementById('iconCanvas');
+    const iconCtx = iconCanvas.getContext('2d');
+    iconCanvas.width = 512;
+    iconCanvas.height = 512;
+
+    function openStudioDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbSet(key, val) {
+      try {
+        const db = await openStudioDB();
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(val, key);
+      } catch (_) {}
+    }
+
+    async function idbGet(key) {
+      try {
+        const db = await openStudioDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        });
+      } catch (_) {
+        return null;
+      }
+    }
+
+    let persistTimer = null;
+    function scheduleWorkspacePersist(includeBlobs = true) {
+      clearTimeout(persistTimer);
+      persistTimer = setTimeout(async () => {
+        try {
+          const metaPayload = {
+            artStyle: state.artStyle,
+            qualityLevel: state.qualityLevel,
+            variationCount: state.variationCount,
+            usePlanList: state.usePlanList,
+            selectedTheme: state.selectedTheme,
+            planItems: state.planItems,
+            extraPrompt: document.getElementById('extraPromptInput')?.value || '',
+            autoTrim: document.getElementById('autoTrimToggle')?.checked ?? true,
+            autoKeyBg: document.getElementById('autoKeyBgToggle')?.checked ?? true,
+            previewStage: state.previewStage,
+            rightViewMode: state.rightViewMode,
+            hasInput: state.hasInput,
+            generationDepth: state.generationDepth,
+            lockedBaseItem: state.lockedBaseItem
+          };
+          localStorage.setItem(STORAGE_META_KEY, JSON.stringify(metaPayload));
+          if (includeBlobs) {
+            await idbSet('baseDataUrl', state.baseDataUrl || null);
+            await idbSet('generatedVariations', state.generatedVariations || []);
+            await idbSet('initialVariations', state.initialVariations || []);
+          }
+        } catch (_) {}
+      }, 250);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const palette = {
+        info: 'bg-tavern-900/95 border-indigo-400/50 text-white',
+        success: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-100',
+        warning: 'bg-amber-950/95 border-amber-400/60 text-amber-100',
+        error: 'bg-rose-950/95 border-rose-400/60 text-rose-100'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs font-bold backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ${palette[type] || palette.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    function removeSolidBackgroundToTransparent(sourceCanvas, tolerance = 36) {
+      const w = sourceCanvas.width;
+      const h = sourceCanvas.height;
+      const out = document.createElement('canvas');
+      out.width = w;
+      out.height = h;
+      const ctx = out.getContext('2d');
+      ctx.drawImage(sourceCanvas, 0, 0);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      let transparentCorners = 0;
+      const corners = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
+      corners.forEach(idx => { if (data[idx + 3] < 20) transparentCorners++; });
+      if (transparentCorners >= 3) return out;
+
+      const bgR = data[0], bgG = data[1], bgB = data[2];
+      const visited = new Uint8Array(w * h);
+      const queue = new Int32Array(w * h);
+      let head = 0, tail = 0;
+
+      const pushIfBg = (x, y) => {
+        if (x < 0 || x >= w || y < 0 || y >= h) return;
+        const p = y * w + x;
+        if (visited[p]) return;
+        const idx = p * 4;
+        if (data[idx + 3] < 15) {
+          visited[p] = 1;
+          queue[tail++] = p;
+          return;
+        }
+        const dist = Math.hypot(data[idx] - bgR, data[idx + 1] - bgG, data[idx + 2] - bgB);
+        if (dist <= tolerance) {
+          visited[p] = 1;
+          queue[tail++] = p;
+        }
+      };
+
+      for (let x = 0; x < w; x++) {
+        pushIfBg(x, 0);
+        pushIfBg(x, h - 1);
+      }
+      for (let y = 0; y < h; y++) {
+        pushIfBg(0, y);
+        pushIfBg(w - 1, y);
+      }
+
+      while (head < tail) {
+        const p = queue[head++];
+        const x = p % w;
+        const y = (p / w) | 0;
+        data[p * 4 + 3] = 0;
+        pushIfBg(x - 1, y);
+        pushIfBg(x + 1, y);
+        pushIfBg(x, y - 1);
+        pushIfBg(x, y + 1);
+      }
+
+      const alphaCopy = new Uint8ClampedArray(w * h);
+      for (let i = 0; i < w * h; i++) alphaCopy[i] = data[i * 4 + 3];
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const p = y * w + x;
+          if (alphaCopy[p] > 0) {
+            const hasZeroNeighbor =
+              alphaCopy[p - 1] === 0 || alphaCopy[p + 1] === 0 ||
+              alphaCopy[p - w] === 0 || alphaCopy[p + w] === 0;
+            if (hasZeroNeighbor) {
+              const idx = p * 4;
+              const lum = (data[idx] + data[idx + 1] + data[idx + 2]) / 3;
+              if (lum > 215) data[idx + 3] = 0;
+            }
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      return out;
+    }
+
+    function trimTransparentPadding(sourceCanvas, pad = 18) {
+      const w = sourceCanvas.width;
+      const h = sourceCanvas.height;
+      const ctx = sourceCanvas.getContext('2d');
+      const data = ctx.getImageData(0, 0, w, h).data;
+      let minX = w, minY = h, maxX = -1, maxY = -1;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (data[(y * w + x) * 4 + 3] > 18) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX < minX || maxY < minY) return sourceCanvas;
+      const cw = maxX - minX + 1;
+      const ch = maxY - minY + 1;
+      const out = document.createElement('canvas');
+      out.width = cw + pad * 2;
+      out.height = ch + pad * 2;
+      out.getContext('2d').drawImage(sourceCanvas, minX, minY, cw, ch, pad, pad, cw, ch);
+      return out;
+    }
+
+    function updateCanvasEmptyHint() {
+      document.getElementById('emptyCanvasHint').classList.toggle('hidden', state.hasInput);
+      document.getElementById('quickReVariateCanvasBtn').classList.toggle('hidden', !state.hasInput);
+    }
+
+    async function setBaseImageFromDataUrl(dataUrl, applyAutoKey = true, persist = true) {
+      const img = await loadImage(dataUrl);
+      const temp = document.createElement('canvas');
+      temp.width = 512;
+      temp.height = 512;
+      const tctx = temp.getContext('2d');
+
+      const scale = Math.min(430 / img.width, 430 / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      tctx.drawImage(img, (512 - dw) / 2, (512 - dh) / 2, dw, dh);
+
+      const shouldKey = applyAutoKey && document.getElementById('autoKeyBgToggle').checked;
+      const cleaned = shouldKey ? removeSolidBackgroundToTransparent(temp, 38) : temp;
+
+      iconCtx.clearRect(0, 0, 512, 512);
+      iconCtx.drawImage(cleaned, 0, 0);
+      state.strokes = [];
+      state.hasInput = true;
+      state.baseDataUrl = iconCanvas.toDataURL('image/png');
+      updateCanvasEmptyHint();
+      if (persist) scheduleWorkspacePersist(true);
+    }
+
+    function redrawSketchCanvas() {
+      iconCtx.clearRect(0, 0, 512, 512);
+      if (state.baseDataUrl && state.strokes.length === 0) {
+        loadImage(state.baseDataUrl).then(img => iconCtx.drawImage(img, 0, 0, 512, 512));
+        return;
+      }
+      state.strokes.forEach(s => {
+        if (!s.points.length) return;
+        iconCtx.save();
+        iconCtx.lineCap = 'round';
+        iconCtx.lineJoin = 'round';
+        iconCtx.lineWidth = s.eraser ? 26 : 12;
+        iconCtx.globalCompositeOperation = s.eraser ? 'destination-out' : 'source-over';
+        iconCtx.strokeStyle = s.color;
+        iconCtx.beginPath();
+        s.points.forEach((pt, idx) => {
+          if (idx === 0) iconCtx.moveTo(pt.x, pt.y);
+          else iconCtx.lineTo(pt.x, pt.y);
+        });
+        iconCtx.stroke();
+        iconCtx.restore();
+      });
+    }
+
+    function drawBuiltInPreset(type) {
+      iconCtx.clearRect(0, 0, 512, 512);
+      iconCtx.save();
+      iconCtx.lineJoin = 'round';
+      iconCtx.lineCap = 'round';
+
+      if (type === 'potion') {
+        iconCtx.fillStyle = '#fb7185';
+        iconCtx.strokeStyle = '#3b0764';
+        iconCtx.lineWidth = 12;
+        iconCtx.beginPath();
+        iconCtx.arc(256, 305, 118, 0, Math.PI * 2);
+        iconCtx.fill();
+        iconCtx.stroke();
+
+        iconCtx.fillStyle = '#fecdd3';
+        iconCtx.beginPath();
+        iconCtx.ellipse(215, 265, 22, 42, -0.4, 0, Math.PI * 2);
+        iconCtx.fill();
+
+        iconCtx.fillStyle = '#e2e8f0';
+        iconCtx.fillRect(222, 152, 68, 44);
+        iconCtx.strokeRect(222, 152, 68, 44);
+
+        iconCtx.fillStyle = '#d97706';
+        iconCtx.beginPath();
+        iconCtx.roundRect(216, 108, 80, 46, 12);
+        iconCtx.fill();
+        iconCtx.stroke();
+      } else if (type === 'chest') {
+        iconCtx.fillStyle = '#b45309';
+        iconCtx.strokeStyle = '#271308';
+        iconCtx.lineWidth = 12;
+        iconCtx.beginPath();
+        iconCtx.roundRect(116, 180, 280, 200, 28);
+        iconCtx.fill();
+        iconCtx.stroke();
+
+        iconCtx.fillStyle = '#facc15';
+        iconCtx.fillRect(116, 255, 280, 26);
+        iconCtx.strokeRect(116, 255, 280, 26);
+
+        iconCtx.beginPath();
+        iconCtx.roundRect(226, 238, 60, 62, 14);
+        iconCtx.fill();
+        iconCtx.stroke();
+      } else if (type === 'sword') {
+        iconCtx.translate(256, 256);
+        iconCtx.rotate(-Math.PI / 4);
+        iconCtx.strokeStyle = '#1e1b4b';
+        iconCtx.lineWidth = 12;
+
+        iconCtx.fillStyle = '#7dd3fc';
+        iconCtx.beginPath();
+        iconCtx.moveTo(-26, 50);
+        iconCtx.lineTo(-22, -155);
+        iconCtx.lineTo(0, -195);
+        iconCtx.lineTo(22, -155);
+        iconCtx.lineTo(26, 50);
+        iconCtx.closePath();
+        iconCtx.fill();
+        iconCtx.stroke();
+
+        iconCtx.fillStyle = '#facc15';
+        iconCtx.beginPath();
+        iconCtx.roundRect(-78, 44, 156, 30, 12);
+        iconCtx.fill();
+        iconCtx.stroke();
+
+        iconCtx.fillStyle = '#92400e';
+        iconCtx.fillRect(-16, 74, 32, 74);
+        iconCtx.strokeRect(-16, 74, 32, 74);
+      } else if (type === 'crown') {
+        iconCtx.fillStyle = '#facc15';
+        iconCtx.strokeStyle = '#422006';
+        iconCtx.lineWidth = 12;
+        iconCtx.beginPath();
+        iconCtx.moveTo(116, 348);
+        iconCtx.lineTo(106, 190);
+        iconCtx.lineTo(186, 255);
+        iconCtx.lineTo(256, 155);
+        iconCtx.lineTo(326, 255);
+        iconCtx.lineTo(406, 190);
+        iconCtx.lineTo(396, 348);
+        iconCtx.closePath();
+        iconCtx.fill();
+        iconCtx.stroke();
+
+        iconCtx.fillStyle = '#f43f5e';
+        iconCtx.beginPath();
+        iconCtx.arc(256, 290, 22, 0, Math.PI * 2);
+        iconCtx.fill();
+        iconCtx.stroke();
+      } else if (type === 'staff') {
+        iconCtx.strokeStyle = '#2e1065';
+        iconCtx.lineWidth = 12;
+        iconCtx.fillStyle = '#a855f7';
+        iconCtx.beginPath();
+        iconCtx.roundRect(240, 190, 32, 220, 14);
+        iconCtx.fill();
+        iconCtx.stroke();
+
+        iconCtx.fillStyle = '#fde047';
+        iconCtx.beginPath();
+        iconCtx.arc(256, 165, 58, 0, Math.PI * 2);
+        iconCtx.fill();
+        iconCtx.stroke();
+      }
+      iconCtx.restore();
+
+      state.strokes = [];
+      state.hasInput = true;
+      state.baseDataUrl = iconCanvas.toDataURL('image/png');
+      updateCanvasEmptyHint();
+      scheduleWorkspacePersist(true);
+    }
+
+    function applyArtStyleSelectionUI(styleKey) {
+      state.artStyle = ART_STYLES[styleKey] ? styleKey : 'kingdom';
+      document.getElementById('artStyleBadge').textContent = ART_STYLES[state.artStyle].label;
+      document.querySelectorAll('.artstyle-btn').forEach(b => {
+        const active = b.dataset.style === state.artStyle;
+        b.classList.toggle('border-2', active);
+        b.classList.toggle('border-sunny-400', active);
+        b.classList.toggle('bg-sunny-400/15', active);
+        b.classList.toggle('border', !active);
+        b.classList.toggle('border-tavern-700', !active);
+        b.classList.toggle('bg-tavern-950/70', !active);
+      });
+    }
+
+    function applyQualityLevelSelectionUI(lvl) {
+      state.qualityLevel = [1, 2, 3].includes(Number(lvl)) ? Number(lvl) : 2;
+      document.querySelectorAll('.level-btn').forEach(b => {
+        const active = Number(b.dataset.level) === state.qualityLevel;
+        b.classList.toggle('border-2', active);
+        b.classList.toggle('border-sunny-400', active);
+        b.classList.toggle('bg-sunny-400/15', active);
+        b.classList.toggle('border', !active);
+        b.classList.toggle('border-tavern-700', !active);
+        b.classList.toggle('bg-tavern-950/70', !active);
+      });
+    }
+
+    function applyPreviewStageSelectionUI(stage) {
+      state.previewStage = ['neutral', 'checker', 'light'].includes(stage) ? stage : 'neutral';
+      document.querySelectorAll('.stage-toggle-btn').forEach(b => {
+        const active = b.dataset.stage === state.previewStage;
+        b.classList.toggle('bg-tavern-700', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('font-extrabold', active);
+        b.classList.toggle('text-indigo-200', !active);
+        b.classList.toggle('font-semibold', !active);
+      });
+    }
+
+    function applyVarCountSelectionUI(cnt) {
+      state.variationCount = Number(cnt) === 3 ? 3 : 4;
+      document.querySelectorAll('.varcount-btn').forEach(b => {
+        const active = Number(b.dataset.count) === state.variationCount;
+        b.classList.toggle('bg-sunny-400', active);
+        b.classList.toggle('text-tavern-950', active);
+        b.classList.toggle('font-extrabold', active);
+        b.classList.toggle('text-indigo-200', !active);
+        b.classList.toggle('font-semibold', !active);
+      });
+    }
+
+    function applyThemeSelectionUI(themeKey) {
+      state.selectedTheme = THEME_PRESETS[themeKey] ? themeKey : 'vivid_element';
+      document.querySelectorAll('.theme-btn').forEach(b => {
+        const active = b.dataset.theme === state.selectedTheme && !state.usePlanList;
+        b.classList.toggle('border-2', active);
+        b.classList.toggle('border-sunny-400', active);
+        b.classList.toggle('bg-sunny-400/15', active);
+        b.classList.toggle('border', !active);
+        b.classList.toggle('border-tavern-700', !active);
+        b.classList.toggle('bg-tavern-950/70', !active);
+      });
+    }
+
+    function buildPlanListVariants() {
+      const valid = state.planItems
+        .map(it => ({ name: (it.name || '').trim(), desc: (it.desc || '').trim() }))
+        .filter(it => it.name || it.desc)
+        .slice(0, MAX_PLAN_ITEMS);
+      if (!valid.length) return null;
+
+      const paletteCycle = ['#ff4d6d', '#38bdf8', '#4ade80', '#facc15', '#c084fc', '#fb923c'];
+      return valid.map((it, i) => ({
+        code: `PLAN ${String(i + 1).padStart(2, '0')}`,
+        title: it.name || `기획 시안 ${i + 1}`,
+        tint: paletteCycle[i % paletteCycle.length],
+        desc: it.desc || `${it.name} 캐주얼 핸드페인팅 변주`,
+        prompt: `Item concept: "${it.name}". Visual details: "${it.desc || it.name}". Keep the core silhouette structure while adapting details to match this specification`
+      }));
+    }
+
+    function buildSameAttributeVariants(baseItem, count = 4) {
+      const baseTitle = baseItem?.title || '선택 시안';
+      const baseTint = baseItem?.tint || '#facc15';
+      const basePrompt = baseItem?.prompt || '';
+      const subAngles = [
+        { tag: 'RE-01', suffix: '디테일 정밀화', mod: 'refined bevel brushwork, crisp specular highlights, identical color identity' },
+        { tag: 'RE-02', suffix: '실루엣 볼륨 변주', mod: 'slightly bolder chunky proportions, richer rim light, same attribute palette' },
+        { tag: 'RE-03', suffix: '장식 포인트 변주', mod: 'subtle ornate trim and gem accent variation while preserving the exact color and theme' },
+        { tag: 'RE-04', suffix: '광택·질감 심화', mod: 'juicy glossy finish and tactile painterly texture, keeping the exact same attribute' }
+      ];
+      return subAngles.slice(0, count).map(sub => ({
+        code: sub.tag,
+        title: `${baseTitle} · ${sub.suffix}`,
+        tint: baseTint,
+        desc: `동일 속성 파생 (${sub.suffix})`,
+        prompt: `${basePrompt}, ${sub.mod}`
+      }));
+    }
+
+    function updateGenerationDepthUI() {
+      const depthBadge = document.getElementById('generationDepthBadge');
+      const returnBtn = document.getElementById('returnInitialGalleryBtn');
+      const runBtnLabel = document.getElementById('runBtnLabel');
+
+      if (state.generationDepth > 1 && state.lockedBaseItem) {
+        depthBadge.classList.remove('hidden');
+        depthBadge.textContent = `${state.generationDepth}세대 동일 속성 파생`;
+        returnBtn.classList.remove('hidden');
+        runBtnLabel.textContent = `동일 속성 재베리 실행 (${state.reVariateCount}종)`;
+      } else {
+        depthBadge.classList.add('hidden');
+        returnBtn.classList.add('hidden');
+        const planList = buildPlanListVariants();
+        const count = planList ? planList.length : 0;
+        if (state.usePlanList) {
+          runBtnLabel.textContent = count > 0
+            ? `기획 리스트업 아이콘 생성 (${count}종)`
+            : `기획 리스트업 아이콘 생성 (항목을 입력해 주세요)`;
+        } else {
+          runBtnLabel.textContent = `배경 없는 아이콘 생성하기 (${state.variationCount}종)`;
+        }
+      }
+    }
+
+    function renderPlanItemsList() {
+      const container = document.getElementById('planItemsContainer');
+      const countBadge = document.getElementById('planListCountBadge');
+      const validCount = state.planItems.filter(it => (it.name || '').trim() || (it.desc || '').trim()).length;
+      countBadge.textContent = `${validCount}개`;
+
+      container.innerHTML = '';
+      state.planItems.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-1.5 bg-tavern-900/90 border border-tavern-700/80 rounded-xl p-1.5';
+        row.innerHTML = `
+          <span class="w-5 h-5 rounded-lg bg-tavern-800 text-sunny-300 text-[10px] font-black flex items-center justify-center shrink-0">${idx + 1}</span>
+          <input type="text" value="${(item.name || '').replace(/"/g, '&quot;')}" placeholder="아이템명" class="plan-name-input w-[36%] rounded-lg bg-tavern-950 border border-tavern-700 focus:border-sunny-400 px-2 py-1 text-[11px] font-bold text-white outline-none" />
+          <input type="text" value="${(item.desc || '').replace(/"/g, '&quot;')}" placeholder="기획 상세 묘사" class="plan-desc-input flex-1 min-w-0 rounded-lg bg-tavern-950 border border-tavern-700 focus:border-sunny-400 px-2 py-1 text-[11px] text-indigo-100 outline-none" />
+          <button type="button" class="plan-del-btn p-1 rounded hover:bg-rose-500/20 text-indigo-300 hover:text-rose-300 transition shrink-0" title="삭제">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        `;
+
+        row.querySelector('.plan-name-input').addEventListener('input', (e) => {
+          state.planItems[idx].name = e.target.value;
+          if ((e.target.value || '').trim() && !state.usePlanList) {
+            state.usePlanList = true;
+            document.getElementById('usePlanListToggle').checked = true;
+            applyThemeSelectionUI(state.selectedTheme);
+          }
+          updatePlanBadgeAndButton();
+          scheduleWorkspacePersist(false);
+        });
+        row.querySelector('.plan-desc-input').addEventListener('input', (e) => {
+          state.planItems[idx].desc = e.target.value;
+          if ((e.target.value || '').trim() && !state.usePlanList) {
+            state.usePlanList = true;
+            document.getElementById('usePlanListToggle').checked = true;
+            applyThemeSelectionUI(state.selectedTheme);
+          }
+          updatePlanBadgeAndButton();
+          scheduleWorkspacePersist(false);
+        });
+        row.querySelector('.plan-del-btn').addEventListener('click', () => {
+          if (state.planItems.length <= 1) {
+            state.planItems[0] = { name: '', desc: '' };
+          } else {
+            state.planItems.splice(idx, 1);
+          }
+          renderPlanItemsList();
+          updateGenerationDepthUI();
+          scheduleWorkspacePersist(false);
+        });
+
+        container.appendChild(row);
+      });
+
+      if (window.lucide) lucide.createIcons({ root: container });
+      updatePlanBadgeAndButton();
+    }
+
+    function updatePlanBadgeAndButton() {
+      const validCount = state.planItems.filter(it => (it.name || '').trim() || (it.desc || '').trim()).length;
+      document.getElementById('planListCountBadge').textContent = `${validCount}개`;
+      updateGenerationDepthUI();
+    }
+
+    async function synthesizeLocalPainterlyVariant(baseDataUrl, variantSpec, idx) {
+      const img = await loadImage(baseDataUrl);
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      const tiltAngles = [-0.04, 0.03, -0.025, 0.045];
+      const scaleFactors = [1.0, 1.03, 0.98, 1.02];
+      const tilt = tiltAngles[idx % tiltAngles.length];
+      const sc = scaleFactors[idx % scaleFactors.length];
+
+      ctx.save();
+      ctx.translate(256, 256);
+      ctx.rotate(tilt);
+      ctx.scale(sc, sc);
+      ctx.drawImage(img, -256, -256, 512, 512);
+      ctx.restore();
+
+      const tintLayer = document.createElement('canvas');
+      tintLayer.width = 512;
+      tintLayer.height = 512;
+      const tctx = tintLayer.getContext('2d');
+      tctx.drawImage(c, 0, 0, 512, 512);
+      tctx.globalCompositeOperation = 'source-atop';
+
+      const grad = tctx.createLinearGradient(85, 65, 425, 445);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.45, variantSpec.tint || '#facc15');
+      grad.addColorStop(1, '#26113a');
+      tctx.globalAlpha = 0.42;
+      tctx.fillStyle = grad;
+      tctx.fillRect(0, 0, 512, 512);
+
+      const gloss = tctx.createRadialGradient(200, 160, 10, 220, 180, 185);
+      gloss.addColorStop(0, 'rgba(255,255,255,0.62)');
+      gloss.addColorStop(1, 'rgba(255,255,255,0)');
+      tctx.globalAlpha = 0.75;
+      tctx.fillStyle = gloss;
+      tctx.fillRect(0, 0, 512, 512);
+
+      ctx.drawImage(tintLayer, 0, 0);
+
+      const step1 = document.createElement('canvas');
+      step1.width = 512; step1.height = 512;
+      const s1 = step1.getContext('2d');
+      s1.filter = 'grayscale(1) contrast(1.45) brightness(1.1)';
+      s1.drawImage(img, 0, 0, 512, 512);
+
+      const step2 = document.createElement('canvas');
+      step2.width = 512; step2.height = 512;
+      const s2 = step2.getContext('2d');
+      s2.filter = 'saturate(1.15) contrast(1.05)';
+      s2.drawImage(tintLayer, 0, 0);
+
+      return {
+        finalDataUrl: c.toDataURL('image/png'),
+        step1DataUrl: step1.toDataURL('image/png'),
+        step2DataUrl: step2.toDataURL('image/png')
+      };
+    }
+
+    async function callGeminiIconVariant(baseDataUrl, variantSpec, idx) {
+      const styleInfo = ART_STYLES[state.artStyle] || ART_STYLES.kingdom;
+      const levelInfo = QUALITY_LEVELS[state.qualityLevel] || QUALITY_LEVELS[2];
+      const extra = (document.getElementById('extraPromptInput')?.value || '').trim();
+
+      const srcImg = await loadImage(baseDataUrl);
+      const flatCanvas = document.createElement('canvas');
+      flatCanvas.width = 512;
+      flatCanvas.height = 512;
+      const fctx = flatCanvas.getContext('2d');
+      fctx.fillStyle = '#FFFFFF';
+      fctx.fillRect(0, 0, 512, 512);
+      fctx.drawImage(srcImg, 0, 0, 512, 512);
+      const base64Clean = flatCanvas.toDataURL('image/png').split(',')[1];
+
+      const promptText = [
+        'Transform and quality-up this 2D game icon into a polished casual hand-painted game asset.',
+        styleInfo.prompt,
+        levelInfo,
+        variantSpec.prompt,
+        extra ? `Additional art direction: ${extra}.` : '',
+        'CRITICAL: Render ONLY the single isolated game icon centered on a pure solid #FFFFFF white background. NO background panel, NO square card frame, NO outer glow or aura.'
+      ].filter(Boolean).join(' ');
+
+      const modelsToTry = ['gemini-2.5-flash-image', 'gemini-2.0-flash-exp-image-generation'];
+
+      for (const modelName of modelsToTry) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{
+            parts: [
+              { text: promptText },
+              { inlineData: { mimeType: 'image/png', data: base64Clean } }
+            ]
+          }],
+          generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+        };
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            const imgPart = parts.find(p => p.inlineData?.data);
+            if (!imgPart) throw new Error('No image data returned');
+
+            const rawUrl = `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+            const genImg = await loadImage(rawUrl);
+            const gCanvas = document.createElement('canvas');
+            gCanvas.width = 512;
+            gCanvas.height = 512;
+            gCanvas.getContext('2d').drawImage(genImg, 0, 0, 512, 512);
+            const transparentCanvas = removeSolidBackgroundToTransparent(gCanvas, 34);
+
+            const fallbackSteps = await synthesizeLocalPainterlyVariant(baseDataUrl, variantSpec, idx);
+            return {
+              finalDataUrl: transparentCanvas.toDataURL('image/png'),
+              step1DataUrl: fallbackSteps.step1DataUrl,
+              step2DataUrl: fallbackSteps.step2DataUrl,
+              source: 'ai'
+            };
+          } catch (_) {
+            await new Promise(r => setTimeout(r, 400 * (attempt + 1)));
+          }
+        }
+      }
+
+      const fallback = await synthesizeLocalPainterlyVariant(baseDataUrl, variantSpec, idx);
+      return { ...fallback, source: 'local' };
+    }
+
+    async function runCasualGeneration() {
+      if (!state.hasInput) {
+        drawBuiltInPreset('potion');
+      }
+      state.baseDataUrl = iconCanvas.toDataURL('image/png');
+
+      let themeList;
+      if (state.generationDepth > 1 && state.lockedBaseItem) {
+        themeList = buildSameAttributeVariants(state.lockedBaseItem, state.reVariateCount);
+      } else if (state.usePlanList) {
+        const planVariants = buildPlanListVariants();
+        if (!planVariants || !planVariants.length) {
+          showToast('STEP 4 기획 리스트업에 최소 1개 이상의 아이템을 입력해 주세요!', 'warning');
+          return;
+        }
+        themeList = planVariants;
+      } else {
+        const fullTheme = THEME_PRESETS[state.selectedTheme] || THEME_PRESETS.vivid_element;
+        themeList = fullTheme.slice(0, state.variationCount);
+      }
+
+      const overlay = document.getElementById('loadingOverlay');
+      const headline = document.getElementById('loadingHeadline');
+      const subline = document.getElementById('loadingSubline');
+      overlay.classList.remove('hidden');
+      headline.textContent = `배경 없는 캐주얼 아이콘 생성 중... (${themeList.length}종)`;
+
+      const results = [];
+      const batchSize = 4;
+      for (let start = 0; start < themeList.length; start += batchSize) {
+        const chunk = themeList.slice(start, start + batchSize);
+        subline.textContent = `${start + 1} ~ ${Math.min(start + batchSize, themeList.length)} / ${themeList.length}번 시안 렌더링 중...`;
+        const batchRes = await Promise.all(
+          chunk.map(async (spec, offset) => {
+            const idx = start + offset;
+            const rendered = await callGeminiIconVariant(state.baseDataUrl, spec, idx);
+            return {
+              id: `var_${Date.now()}_${idx}`,
+              code: spec.code,
+              title: spec.title,
+              desc: spec.desc,
+              tint: spec.tint,
+              prompt: spec.prompt,
+              originalDataUrl: state.baseDataUrl,
+              ...rendered
+            };
+          })
+        );
+        results.push(...batchRes);
+      }
+
+      overlay.classList.add('hidden');
+      state.generatedVariations = results;
+      if (state.generationDepth === 1) {
+        state.initialVariations = results.slice();
+      }
+      state.activePipelineItem = results[0] || null;
+
+      const aiCount = results.filter(r => r.source === 'ai').length;
+      document.getElementById('gallerySubStatus').textContent =
+        `${ART_STYLES[state.artStyle].label} · LV.${state.qualityLevel} · 총 ${results.length}종 투명 PNG 완료`;
+
+      renderRightWorkspace();
+      scheduleWorkspacePersist(true);
+      if (aiCount > 0) {
+        showToast(`AI 핸드페인팅 순수 아이콘 ${results.length}종이 생성되었습니다!`, 'success');
+      } else {
+        showToast(`오프라인/로컬 핸드페인팅 셰이딩 모드로 ${results.length}종 시안을 생성했습니다.`, 'info');
+      }
+    }
+
+    function renderRightWorkspace() {
+      const emptyEl = document.getElementById('emptyGalleryState');
+      const gridEl = document.getElementById('variationResultsGrid');
+      const pipeEl = document.getElementById('pipelineSheetView');
+
+      if (!state.generatedVariations.length) {
+        emptyEl.classList.remove('hidden');
+        gridEl.classList.add('hidden');
+        pipeEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      if (state.rightViewMode === 'variations') {
+        pipeEl.classList.add('hidden');
+        gridEl.classList.remove('hidden');
+        renderVariationCards(state.generatedVariations);
+      } else {
+        gridEl.classList.add('hidden');
+        pipeEl.classList.remove('hidden');
+        renderPipelineSheet(state.activePipelineItem || state.generatedVariations[0]);
+      }
+    }
+
+    function renderVariationCards(items) {
+      const grid = document.getElementById('variationResultsGrid');
+      grid.innerHTML = '';
+
+      const stageClass =
+        state.previewStage === 'checker' ? 'stage-checker' :
+        state.previewStage === 'light' ? 'stage-light' : 'stage-neutral';
+
+      items.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'rounded-3xl bg-tavern-950/90 border border-tavern-700/90 p-3.5 flex flex-col gap-2.5 shadow-lg hover:border-sunny-400/60 transition';
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-black bg-sky-400/20 text-sky-300 border border-sky-400/40 shrink-0">${item.code}</span>
+                <h3 class="text-xs font-black text-white truncate">${item.title}</h3>
+              </div>
+              <p class="text-[10px] text-indigo-300/80 truncate mt-0.5">${item.desc || ''}</p>
+            </div>
+          </div>
+
+          <div class="relative w-full aspect-square rounded-2xl ${stageClass} border border-tavern-700/80 overflow-hidden flex items-center justify-center p-4 group">
+            <img src="${item.finalDataUrl}" alt="${item.title}" class="var-final-img w-full h-full object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)] transition duration-200 group-hover:scale-105" />
+            <img src="${item.originalDataUrl || item.finalDataUrl}" alt="원본" class="var-orig-img hidden w-full h-full object-contain opacity-95" />
+
+            <div class="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between gap-1.5">
+              <button type="button" class="toggle-orig-btn px-2.5 py-1 rounded-xl bg-tavern-950/90 hover:bg-tavern-800 border border-tavern-700 text-[10px] font-extrabold text-indigo-100 flex items-center gap-1 shadow transition">
+                <i data-lucide="eye" class="w-3 h-3 text-sunny-300"></i>
+                <span>원본 비교</span>
+              </button>
+
+              <div class="flex items-center gap-1">
+                <button type="button" class="open-ui-preview-btn px-2.5 py-1 rounded-xl bg-emerald-950/95 hover:bg-emerald-400 border border-emerald-400/60 text-emerald-200 hover:text-tavern-950 text-[10px] font-extrabold flex items-center gap-1 shadow transition">
+                  <i data-lucide="layout-template" class="w-3 h-3"></i>
+                  <span>UI 미리보기</span>
+                </button>
+                <button type="button" class="open-rot-sheet-btn px-2.5 py-1 rounded-xl bg-sky-950/95 hover:bg-sky-400 border border-sky-400/60 text-sky-200 hover:text-tavern-950 text-[10px] font-extrabold flex items-center gap-1 shadow transition">
+                  <i data-lucide="rotate-3d" class="w-3 h-3"></i>
+                  <span>회전 시트</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] font-extrabold">
+            <button type="button" class="view-pipe-btn py-2 px-2.5 rounded-xl bg-tavern-900 hover:bg-tavern-800 border border-tavern-700 text-indigo-100 flex items-center justify-center gap-1 transition">
+              <i data-lucide="layers" class="w-3.5 h-3.5 text-sunny-300"></i>
+              <span>3단계 공정</span>
+            </button>
+            <button type="button" class="adopt-base-btn py-2 px-2.5 rounded-xl bg-tavern-900 hover:bg-tavern-800 border border-tavern-700 text-indigo-100 flex items-center justify-center gap-1 transition">
+              <i data-lucide="arrow-up-left" class="w-3.5 h-3.5 text-emerald-300"></i>
+              <span>베이스로</span>
+            </button>
+            <button type="button" class="re-variate-btn py-2 px-2.5 rounded-xl bg-amber-400/15 hover:bg-amber-400 border border-amber-400/50 text-amber-200 hover:text-tavern-950 flex items-center justify-center gap-1 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>이 시안으로 재베리</span>
+            </button>
+            <button type="button" class="save-png-btn py-2 px-2.5 rounded-xl bg-sunny-400 hover:bg-sunny-300 text-tavern-950 font-black flex items-center justify-center gap-1 shadow transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>투명 PNG 저장</span>
+            </button>
+          </div>
+        `;
+
+        const toggleBtn = card.querySelector('.toggle-orig-btn');
+        const finalImg = card.querySelector('.var-final-img');
+        const origImg = card.querySelector('.var-orig-img');
+        toggleBtn.addEventListener('click', () => {
+          const showingOrig = !origImg.classList.contains('hidden');
+          origImg.classList.toggle('hidden', showingOrig);
+          finalImg.classList.toggle('hidden', !showingOrig);
+          toggleBtn.querySelector('span').textContent = showingOrig ? '원본 비교' : '결과 보기';
+        });
+
+        card.querySelector('.open-ui-preview-btn').addEventListener('click', () => openUiPreviewModal(item));
+        card.querySelector('.open-rot-sheet-btn').addEventListener('click', () => openRotationSheetModal(item));
+
+        card.querySelector('.view-pipe-btn').addEventListener('click', () => {
+          state.activePipelineItem = item;
+          switchRightViewMode('pipeline');
+        });
+
+        card.querySelector('.adopt-base-btn').addEventListener('click', async () => {
+          await setBaseImageFromDataUrl(item.finalDataUrl, false, true);
+          showToast(`'${item.title}' 시안을 좌측 베이스 캔버스로 보냈습니다.`, 'info');
+        });
+
+        card.querySelector('.re-variate-btn').addEventListener('click', async () => {
+          await setBaseImageFromDataUrl(item.finalDataUrl, false, false);
+          state.generationDepth += 1;
+          state.lockedBaseItem = item;
+          updateGenerationDepthUI();
+          await runCasualGeneration();
+        });
+
+        card.querySelector('.save-png-btn').addEventListener('click', () => downloadSingleIconPng(item));
+
+        grid.appendChild(card);
+      });
+
+      if (window.lucide) lucide.createIcons({ root: grid });
+    }
+
+    function renderPipelineSheet(item) {
+      if (!item) return;
+      document.getElementById('pipelineTitle').textContent = `3단계 핸드페인팅 제작 공정 — ${item.title}`;
+      const grid = document.getElementById('pipelineCardsGrid');
+      const steps = [
+        { step: 'STEP 01', name: '클린 컬러 선화 & 실루엣', url: item.step1DataUrl || item.finalDataUrl, desc: '외곽 실루엣 정리 및 주요 면 분할 라인' },
+        { step: 'STEP 02', name: '플랫 밑색 & 색조 음영', url: item.step2DataUrl || item.finalDataUrl, desc: '유채색 그림자(Hue-Shift) 및 기본 입체감' },
+        { step: 'STEP 03', name: '최종 핸드페인팅 & 광택', url: item.finalDataUrl, desc: '베벨 하이라이트, 재질감 및 림라이트 마감' }
+      ];
+      grid.innerHTML = steps.map(s => `
+        <div class="rounded-2xl bg-tavern-950 border border-tavern-700 p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded bg-sunny-400/20 text-sunny-300 text-[10px] font-black">${s.step}</span>
+            <span class="text-xs font-extrabold text-white">${s.name}</span>
+          </div>
+          <div class="aspect-square rounded-xl stage-checker border border-tavern-700/80 p-3 flex items-center justify-center">
+            <img src="${s.url}" alt="${s.name}" class="w-full h-full object-contain" />
+          </div>
+          <p class="text-[11px] text-indigo-300/80">${s.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function switchRightViewMode(mode) {
+      state.rightViewMode = mode;
+      const vTab = document.getElementById('viewVariationsTab');
+      const pTab = document.getElementById('viewPipelineTab');
+      const isVar = mode === 'variations';
+
+      vTab.className = isVar
+        ? 'px-2.5 py-1 rounded-lg font-extrabold bg-sunny-400 text-tavern-950 transition'
+        : 'px-2.5 py-1 rounded-lg font-semibold text-indigo-200 hover:text-white transition';
+      pTab.className = !isVar
+        ? 'px-2.5 py-1 rounded-lg font-extrabold bg-sunny-400 text-tavern-950 transition'
+        : 'px-2.5 py-1 rounded-lg font-semibold text-indigo-200 hover:text-white transition';
+
+      renderRightWorkspace();
+      scheduleWorkspacePersist(false);
+    }
+
+    async function downloadSingleIconPng(item) {
+      const img = await loadImage(item.finalDataUrl);
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      c.getContext('2d').drawImage(img, 0, 0, 512, 512);
+
+      const finalCanvas = document.getElementById('autoTrimToggle').checked
+        ? trimTransparentPadding(c, 16)
+        : c;
+
+      const link = document.createElement('a');
+      const safeName = (item.title || 'icon').replace(/[^\w가-힣-]+/g, '_');
+      link.download = `${safeName}.png`;
+      link.href = finalCanvas.toDataURL('image/png');
+      link.click();
+      showToast(`'${safeName}.png' 투명 배경 파일이 저장되었습니다.`, 'success');
+    }
+
+    async function openUiPreviewModal(item) {
+      state.activeModalItem = item;
+      document.getElementById('uiTitleTextInput').value = item.title || '모험가의 비약';
+      document.getElementById('uiSubTextInput').value = item.desc || '즉시 효과 발동 아이템';
+      document.getElementById('uiPreviewModal').classList.remove('hidden');
+      await renderUiPreviewCanvas();
+    }
+
+    async function renderUiPreviewCanvas() {
+      const item = state.activeModalItem;
+      if (!item) return;
+      const canvas = document.getElementById('uiPreviewCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const tierColors = {
+        legend: { border: '#facc15', glow: 'rgba(250, 204, 21, 0.35)', bg: '#291d12', badgeBg: '#f59e0b' },
+        epic: { border: '#c084fc', glow: 'rgba(192, 132, 252, 0.35)', bg: '#241436', badgeBg: '#9333ea' },
+        rare: { border: '#38bdf8', glow: 'rgba(56, 189, 248, 0.35)', bg: '#102438', badgeBg: '#0284c7' },
+        wood: { border: '#a3e635', glow: 'rgba(163, 230, 53, 0.25)', bg: '#1f2418', badgeBg: '#65a30d' }
+      };
+      const pal = tierColors[state.uiPreviewTier] || tierColors.legend;
+      const layout = state.uiPreviewLayout;
+
+      ctx.save();
+      if (layout === 'card') {
+        ctx.fillStyle = pal.bg;
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.roundRect(45, 24, 330, 412, 28);
+        ctx.fill();
+        ctx.stroke();
+      } else if (layout === 'hud') {
+        ctx.fillStyle = pal.bg;
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.arc(210, 200, 128, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = pal.bg;
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.roundRect(80, 54, 260, 260, 36);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      const iconImg = await loadImage(item.finalDataUrl);
+      const iconBoxY = layout === 'card' ? 84 : 82;
+      const iconBoxSize = layout === 'hud' ? 185 : 204;
+      ctx.drawImage(iconImg, 210 - iconBoxSize / 2, iconBoxY, iconBoxSize, iconBoxSize);
+
+      const badgeTxt = (document.getElementById('uiBadgeTextInput').value || 'LEGENDARY').toUpperCase();
+      ctx.fillStyle = pal.badgeBg;
+      ctx.beginPath();
+      ctx.roundRect(130, 14, 160, 30, 15);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(badgeTxt, 210, 34);
+
+      const countTxt = document.getElementById('uiCountTextInput').value || '';
+      if (countTxt.trim()) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.beginPath();
+        ctx.roundRect(248, 272, 82, 28, 10);
+        ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.font = '900 14px Inter, sans-serif';
+        ctx.fillText(countTxt, 289, 291);
+      }
+
+      const titleTxt = document.getElementById('uiTitleTextInput').value || item.title;
+      const subTxt = document.getElementById('uiSubTextInput').value || '';
+      ctx.fillStyle = 'rgba(15, 13, 28, 0.92)';
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(36, 336, 348, 88, 20);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 18px "Noto Sans KR", sans-serif';
+      ctx.fillText(titleTxt, 210, 372);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 13px "Noto Sans KR", sans-serif';
+      ctx.fillText(subTxt, 210, 402);
+      ctx.restore();
+    }
+
+    function drawRotatedExtrudedFrame(ctx, img, size, angleDeg, depthPx) {
+      const rad = (angleDeg * Math.PI) / 180;
+      const cosA = Math.cos(rad);
+      const scaleX = Math.max(0.08, Math.abs(cosA));
+      const sinA = Math.sin(rad);
+      const shiftX = sinA * depthPx;
+
+      ctx.clearRect(0, 0, size, size);
+      const cx = size / 2;
+      const cy = size / 2;
+      const drawSize = size * 0.78;
+
+      const steps = Math.max(4, Math.round(Math.abs(shiftX)));
+      for (let i = steps; i >= 1; i--) {
+        const t = i / steps;
+        ctx.save();
+        ctx.translate(cx + shiftX * t, cy);
+        ctx.scale(scaleX, 1);
+        ctx.filter = 'brightness(0.55) saturate(1.1)';
+        ctx.drawImage(img, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(cosA < 0 ? -scaleX : scaleX, 1);
+      ctx.drawImage(img, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+      ctx.restore();
+    }
+
+    async function openRotationSheetModal(item) {
+      state.activeModalItem = item;
+      document.getElementById('rotationSheetModal').classList.remove('hidden');
+      await renderRotationStripFrames();
+      startTurntableLoop();
+    }
+
+    async function renderRotationStripFrames() {
+      const item = state.activeModalItem;
+      if (!item) return;
+      const img = await loadImage(item.finalDataUrl);
+      const depth = Number(document.getElementById('extrudeDepthSlider').value) || 20;
+      const strip = document.getElementById('rotationFramesStrip');
+      strip.innerHTML = '';
+
+      for (let i = 0; i < 10; i++) {
+        const angle = Math.round((i / 9) * 180);
+        const c = document.createElement('canvas');
+        c.width = 128;
+        c.height = 128;
+        drawRotatedExtrudedFrame(c.getContext('2d'), img, 128, angle, depth * 0.65);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'flex flex-col items-center gap-1 bg-tavern-950/90 border border-tavern-700 rounded-xl p-1.5';
+        c.className = 'w-full aspect-square object-contain';
+        const lbl = document.createElement('span');
+        lbl.className = 'text-[9px] font-bold text-indigo-200';
+        lbl.textContent = `${angle}°`;
+        wrap.appendChild(c);
+        wrap.appendChild(lbl);
+        strip.appendChild(wrap);
+      }
+    }
+
+    function startTurntableLoop() {
+      cancelAnimationFrame(state.turntableRafId);
+      let cachedImg = null;
+      const tick = async () => {
+        if (document.getElementById('rotationSheetModal').classList.contains('hidden')) return;
+        if (state.activeModalItem && !cachedImg) {
+          cachedImg = await loadImage(state.activeModalItem.finalDataUrl);
+        }
+        if (cachedImg && state.turntablePlaying) {
+          state.turntableAngle = (state.turntableAngle + 2.2) % 360;
+          const depth = Number(document.getElementById('extrudeDepthSlider').value) || 20;
+          const canvas = document.getElementById('turntablePreviewCanvas');
+          drawRotatedExtrudedFrame(canvas.getContext('2d'), cachedImg, 240, state.turntableAngle, depth);
+          document.getElementById('turntableAngleLabel').textContent = `${Math.round(state.turntableAngle)}° 실시간 회전`;
+        }
+        state.turntableRafId = requestAnimationFrame(tick);
+      };
+      state.turntableRafId = requestAnimationFrame(tick);
+    }
+
+    function openInventoryPreviewModal() {
+      const items = state.generatedVariations.length
+        ? state.generatedVariations
+        : state.baseDataUrl
+          ? [{ title: '현재 베이스', finalDataUrl: state.baseDataUrl, code: 'BASE' }]
+          : [];
+      if (!items.length) {
+        showToast('먼저 아이콘을 생성하거나 프리셋을 선택해 주세요!', 'warning');
+        return;
+      }
+      const grid = document.getElementById('inventorySlotsGrid');
+      const hudRow = document.getElementById('hudQuickSlotsRow');
+      const stars = ['★★', '★★★', '★★★★', '★★★★★'];
+
+      grid.innerHTML = items.slice(0, 4).map((it, idx) => `
+        <div class="rounded-2xl bg-tavern-950 border-2 border-amber-400/60 p-3 flex flex-col items-center gap-1.5 text-center">
+          <div class="w-16 h-16 rounded-xl bg-tavern-900 p-1.5 flex items-center justify-center">
+            <img src="${it.finalDataUrl}" alt="${it.title}" class="w-full h-full object-contain" />
+          </div>
+          <div class="text-[10px] font-black text-sunny-300">${stars[idx % 4]}</div>
+          <div class="text-[11px] font-bold text-white truncate w-full">${it.title}</div>
+        </div>
+      `).join('');
+
+      hudRow.innerHTML = items.slice(0, 4).map((it, idx) => `
+        <div class="relative w-14 h-14 rounded-xl bg-tavern-900 border-2 border-indigo-400/50 p-1.5 flex items-center justify-center">
+          <img src="${it.finalDataUrl}" alt="" class="w-full h-full object-contain" />
+          <span class="absolute top-0.5 left-1 text-[9px] font-black text-sunny-300">${idx + 1}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('inventoryModal').classList.remove('hidden');
+    }
+
+    async function restoreSavedWorkspace() {
+      try {
+        const rawMeta = localStorage.getItem(STORAGE_META_KEY);
+        if (rawMeta) {
+          const meta = JSON.parse(rawMeta);
+          if (meta.artStyle) applyArtStyleSelectionUI(meta.artStyle);
+          if (meta.qualityLevel) applyQualityLevelSelectionUI(meta.qualityLevel);
+          if (meta.variationCount) applyVarCountSelectionUI(meta.variationCount);
+          if (meta.selectedTheme) applyThemeSelectionUI(meta.selectedTheme);
+          if (typeof meta.usePlanList === 'boolean') {
+            state.usePlanList = meta.usePlanList;
+            document.getElementById('usePlanListToggle').checked = meta.usePlanList;
+          }
+          if (Array.isArray(meta.planItems) && meta.planItems.length > 0) {
+            state.planItems = meta.planItems.slice(0, MAX_PLAN_ITEMS);
+          }
+          if (typeof meta.extraPrompt === 'string') {
+            document.getElementById('extraPromptInput').value = meta.extraPrompt;
+          }
+          if (typeof meta.autoTrim === 'boolean') {
+            document.getElementById('autoTrimToggle').checked = meta.autoTrim;
+          }
+          if (typeof meta.autoKeyBg === 'boolean') {
+            document.getElementById('autoKeyBgToggle').checked = meta.autoKeyBg;
+          }
+          if (meta.previewStage) applyPreviewStageSelectionUI(meta.previewStage);
+          if (meta.generationDepth) state.generationDepth = meta.generationDepth;
+          if (meta.lockedBaseItem) state.lockedBaseItem = meta.lockedBaseItem;
+        }
+
+        const savedBase = await idbGet('baseDataUrl');
+        if (savedBase) {
+          await setBaseImageFromDataUrl(savedBase, false, false);
+        }
+        const savedVars = await idbGet('generatedVariations');
+        const savedInit = await idbGet('initialVariations');
+        if (Array.isArray(savedVars) && savedVars.length > 0) {
+          state.generatedVariations = savedVars;
+          state.initialVariations = Array.isArray(savedInit) && savedInit.length ? savedInit : savedVars;
+          state.activePipelineItem = savedVars[0];
+          renderRightWorkspace();
+        }
+      } catch (_) {}
+      applyThemeSelectionUI(state.selectedTheme);
+      renderPlanItemsList();
+      updateGenerationDepthUI();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (window.lucide) lucide.createIcons();
+
+      document.getElementById('modeUploadBtn').addEventListener('click', () => {
+        state.inputMode = 'upload';
+        document.getElementById('modeUploadBtn').className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-sunny-400 text-tavern-950 transition';
+        document.getElementById('modeDrawBtn').className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-indigo-200 hover:text-white transition';
+        document.getElementById('sketchToolbar').classList.add('hidden');
+      });
+
+      document.getElementById('modeDrawBtn').addEventListener('click', () => {
+        state.inputMode = 'draw';
+        document.getElementById('modeDrawBtn').className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-sunny-400 text-tavern-950 transition';
+        document.getElementById('modeUploadBtn').className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-indigo-200 hover:text-white transition';
+        document.getElementById('sketchToolbar').classList.remove('hidden');
+      });
+
+      const getCanvasPos = (e) => {
+        const rect = iconCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: ((clientX - rect.left) / rect.width) * 512,
+          y: ((clientY - rect.top) / rect.height) * 512
+        };
+      };
+
+      const startDraw = (e) => {
+        if (state.inputMode !== 'draw') return;
+        state.isDrawing = true;
+        state.currentStroke = { color: state.brushColor, eraser: state.isEraser, points: [getCanvasPos(e)] };
+        state.strokes.push(state.currentStroke);
+        state.hasInput = true;
+        updateCanvasEmptyHint();
+      };
+
+      const moveDraw = (e) => {
+        if (!state.isDrawing || !state.currentStroke) return;
+        e.preventDefault();
+        state.currentStroke.points.push(getCanvasPos(e));
+        redrawSketchCanvas();
+      };
+
+      const endDraw = () => {
+        if (!state.isDrawing) return;
+        state.isDrawing = false;
+        state.baseDataUrl = iconCanvas.toDataURL('image/png');
+        scheduleWorkspacePersist(true);
+      };
+
+      iconCanvas.addEventListener('mousedown', startDraw);
+      iconCanvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      iconCanvas.addEventListener('touchstart', startDraw, { passive: false });
+      iconCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+      window.addEventListener('touchend', endDraw);
+
+      document.querySelectorAll('.swatch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.brushColor = btn.dataset.color;
+          state.isEraser = false;
+          document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('ring-2', 'ring-white'));
+          btn.classList.add('ring-2', 'ring-white');
+        });
+      });
+
+      document.getElementById('brushToolBtn').addEventListener('click', () => { state.isEraser = false; });
+      document.getElementById('eraserToolBtn').addEventListener('click', () => { state.isEraser = true; });
+      document.getElementById('undoStrokeBtn').addEventListener('click', () => {
+        state.strokes.pop();
+        redrawSketchCanvas();
+        state.baseDataUrl = iconCanvas.toDataURL('image/png');
+        scheduleWorkspacePersist(true);
+      });
+
+      const fileInput = document.getElementById('fileInput');
+      document.getElementById('uploadTriggerBtn').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          state.generationDepth = 1;
+          state.lockedBaseItem = null;
+          updateGenerationDepthUI();
+          await setBaseImageFromDataUrl(ev.target.result, true, true);
+          showToast('아이콘 이미지가 캔버스에 로드되었습니다.', 'success');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      const dropZone = document.getElementById('inputDropZone');
+      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-sunny-400'); });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-sunny-400'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-sunny-400');
+        const file = e.dataTransfer.files?.[0];
+        if (file && file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            state.generationDepth = 1;
+            state.lockedBaseItem = null;
+            updateGenerationDepthUI();
+            await setBaseImageFromDataUrl(ev.target.result, true, true);
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      window.addEventListener('paste', (e) => {
+        const items = e.clipboardData?.items || [];
+        for (const item of items) {
+          if (item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+              state.generationDepth = 1;
+              state.lockedBaseItem = null;
+              updateGenerationDepthUI();
+              await setBaseImageFromDataUrl(ev.target.result, true, true);
+              showToast('클립보드 이미지를 붙여넣었습니다!', 'success');
+            };
+            reader.readAsDataURL(file);
+            break;
+          }
+        }
+      });
+
+      document.getElementById('pasteCanvasBtn').addEventListener('click', () => {
+        showToast('키보드 Ctrl+V (Mac: Cmd+V)를 누르면 복사한 이미지가 바로 붙여넣어집니다.', 'info');
+      });
+
+      document.getElementById('clearCanvasBtn').addEventListener('click', () => {
+        iconCtx.clearRect(0, 0, 512, 512);
+        state.strokes = [];
+        state.hasInput = false;
+        state.baseDataUrl = null;
+        state.generationDepth = 1;
+        state.lockedBaseItem = null;
+        updateCanvasEmptyHint();
+        updateGenerationDepthUI();
+        scheduleWorkspacePersist(true);
+      });
+
+      document.getElementById('quickReVariateCanvasBtn').addEventListener('click', async () => {
+        if (!state.hasInput) return;
+        state.generationDepth += 1;
+        if (!state.lockedBaseItem) {
+          state.lockedBaseItem = { title: '베이스 커스텀', tint: '#facc15', prompt: 'same core icon style and palette' };
+        }
+        updateGenerationDepthUI();
+        await runCasualGeneration();
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.generationDepth = 1;
+          state.lockedBaseItem = null;
+          updateGenerationDepthUI();
+          drawBuiltInPreset(btn.dataset.preset);
+        });
+      });
+
+      document.querySelectorAll('.artstyle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyArtStyleSelectionUI(btn.dataset.style);
+          scheduleWorkspacePersist(false);
+        });
+      });
+
+      document.querySelectorAll('.level-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyQualityLevelSelectionUI(Number(btn.dataset.level));
+          scheduleWorkspacePersist(false);
+        });
+      });
+
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.usePlanList = false;
+          document.getElementById('usePlanListToggle').checked = false;
+          applyThemeSelectionUI(btn.dataset.theme);
+          updateGenerationDepthUI();
+          scheduleWorkspacePersist(false);
+        });
+      });
+
+      document.querySelectorAll('.varcount-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyVarCountSelectionUI(Number(btn.dataset.count));
+          updateGenerationDepthUI();
+          scheduleWorkspacePersist(false);
+        });
+      });
+
+      document.getElementById('usePlanListToggle').addEventListener('change', (e) => {
+        state.usePlanList = e.target.checked;
+        applyThemeSelectionUI(state.selectedTheme);
+        updateGenerationDepthUI();
+        scheduleWorkspacePersist(false);
+      });
+
+      document.getElementById('addPlanItemBtn').addEventListener('click', () => {
+        if (state.planItems.length >= MAX_PLAN_ITEMS) {
+          showToast(`기획 리스트업은 최대 ${MAX_PLAN_ITEMS}개 항목까지 추가할 수 있습니다.`, 'warning');
+          return;
+        }
+        state.planItems.push({ name: '', desc: '' });
+        state.usePlanList = true;
+        document.getElementById('usePlanListToggle').checked = true;
+        applyThemeSelectionUI(state.selectedTheme);
+        renderPlanItemsList();
+        updateGenerationDepthUI();
+        scheduleWorkspacePersist(false);
+      });
+
+      document.getElementById('toggleBulkPlanBtn').addEventListener('click', () => {
+        document.getElementById('bulkPlanPasteBox').classList.toggle('hidden');
+      });
+
+      document.getElementById('cancelBulkPlanBtn').addEventListener('click', () => {
+        document.getElementById('bulkPlanPasteBox').classList.add('hidden');
+      });
+
+      document.getElementById('applyBulkPlanBtn').addEventListener('click', () => {
+        const raw = document.getElementById('bulkPlanTextarea').value || '';
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).slice(0, MAX_PLAN_ITEMS);
+        if (!lines.length) {
+          showToast('일괄 입력할 기획 항목을 한 줄 이상 입력해 주세요.', 'warning');
+          return;
+        }
+        state.planItems = lines.map(line => {
+          const cleaned = line.replace(/^\d+[\.\)\-\s]+/, '');
+          const parts = cleaned.split(/\s*[\/|\-:]\s*/);
+          return {
+            name: (parts[0] || '').trim(),
+            desc: (parts.slice(1).join(' / ') || '').trim()
+          };
+        });
+        document.getElementById('bulkPlanPasteBox').classList.add('hidden');
+        state.usePlanList = true;
+        document.getElementById('usePlanListToggle').checked = true;
+        applyThemeSelectionUI(state.selectedTheme);
+        renderPlanItemsList();
+        updateGenerationDepthUI();
+        scheduleWorkspacePersist(false);
+        showToast(`${state.planItems.length}개의 기획 리스트업 항목이 반영되었습니다.`, 'success');
+      });
+
+      document.getElementById('extraPromptInput').addEventListener('input', () => scheduleWorkspacePersist(false));
+      document.getElementById('autoTrimToggle').addEventListener('change', () => scheduleWorkspacePersist(false));
+      document.getElementById('autoKeyBgToggle').addEventListener('change', () => scheduleWorkspacePersist(false));
+
+      document.getElementById('runGenerationBtn').addEventListener('click', runCasualGeneration);
+      document.getElementById('quickDemoBtn').addEventListener('click', () => {
+        drawBuiltInPreset('potion');
+        runCasualGeneration();
+      });
+
+      document.getElementById('returnInitialGalleryBtn').addEventListener('click', () => {
+        state.generationDepth = 1;
+        state.lockedBaseItem = null;
+        if (state.initialVariations.length) {
+          state.generatedVariations = state.initialVariations.slice();
+        }
+        updateGenerationDepthUI();
+        renderRightWorkspace();
+      });
+
+      document.querySelectorAll('.stage-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyPreviewStageSelectionUI(btn.dataset.stage);
+          renderRightWorkspace();
+          scheduleWorkspacePersist(false);
+        });
+      });
+
+      document.getElementById('viewVariationsTab').addEventListener('click', () => switchRightViewMode('variations'));
+      document.getElementById('viewPipelineTab').addEventListener('click', () => switchRightViewMode('pipeline'));
+
+      document.getElementById('downloadAllBtn').addEventListener('click', async () => {
+        if (!state.generatedVariations.length) {
+          showToast('먼저 아이콘 베리에이션을 생성해 주세요.', 'warning');
+          return;
+        }
+        for (const item of state.generatedVariations) {
+          await downloadSingleIconPng(item);
+        }
+      });
+
+      document.getElementById('downloadPipelineSheetBtn').addEventListener('click', async () => {
+        const item = state.activePipelineItem || state.generatedVariations[0];
+        if (!item) return;
+        const sheet = document.createElement('canvas');
+        sheet.width = 1536;
+        sheet.height = 512;
+        const sctx = sheet.getContext('2d');
+        const urls = [item.step1DataUrl || item.finalDataUrl, item.step2DataUrl || item.finalDataUrl, item.finalDataUrl];
+        for (let i = 0; i < 3; i++) {
+          const im = await loadImage(urls[i]);
+          sctx.drawImage(im, i * 512, 0, 512, 512);
+        }
+        const link = document.createElement('a');
+        link.download = `${(item.title || 'icon').replace(/[^\w가-힣-]+/g, '_')}_3step_sheet.png`;
+        link.href = sheet.toDataURL('image/png');
+        link.click();
+      });
+
+      document.getElementById('closeUiPreviewModalBtn').addEventListener('click', () => {
+        document.getElementById('uiPreviewModal').classList.add('hidden');
+      });
+      document.querySelectorAll('.ui-layout-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.uiPreviewLayout = btn.dataset.layout;
+          document.querySelectorAll('.ui-layout-btn').forEach(b => {
+            const act = b.dataset.layout === state.uiPreviewLayout;
+            b.className = act
+              ? 'ui-layout-btn active py-2 rounded-xl bg-sunny-400 text-tavern-950 text-xs font-black'
+              : 'ui-layout-btn py-2 rounded-xl bg-tavern-950 border border-tavern-700 text-indigo-200 text-xs font-bold';
+          });
+          renderUiPreviewCanvas();
+        });
+      });
+      document.querySelectorAll('.ui-tier-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.uiPreviewTier = btn.dataset.tier;
+          renderUiPreviewCanvas();
+        });
+      });
+      ['uiBadgeTextInput', 'uiCountTextInput', 'uiTitleTextInput', 'uiSubTextInput'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderUiPreviewCanvas);
+      });
+      document.getElementById('downloadUiCompositeBtn').addEventListener('click', () => {
+        const canvas = document.getElementById('uiPreviewCanvas');
+        const link = document.createElement('a');
+        link.download = 'ui_preview_composite.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+
+      document.getElementById('closeRotationModalBtn').addEventListener('click', () => {
+        document.getElementById('rotationSheetModal').classList.add('hidden');
+        cancelAnimationFrame(state.turntableRafId);
+      });
+      document.getElementById('extrudeDepthSlider').addEventListener('input', (e) => {
+        document.getElementById('extrudeDepthVal').textContent = `${e.target.value}px`;
+        renderRotationStripFrames();
+      });
+      document.getElementById('toggleTurntablePlayBtn').addEventListener('click', (e) => {
+        state.turntablePlaying = !state.turntablePlaying;
+        e.currentTarget.querySelector('span').textContent = state.turntablePlaying ? '회전 일시정지' : '회전 재생';
+      });
+      document.getElementById('downloadRotationSpriteBtn').addEventListener('click', async () => {
+        if (!state.activeModalItem) return;
+        const img = await loadImage(state.activeModalItem.finalDataUrl);
+        const depth = Number(document.getElementById('extrudeDepthSlider').value) || 20;
+        const sheet = document.createElement('canvas');
+        sheet.width = 1280;
+        sheet.height = 128;
+        const sctx = sheet.getContext('2d');
+        for (let i = 0; i < 10; i++) {
+          const frame = document.createElement('canvas');
+          frame.width = 128;
+          frame.height = 128;
+          drawRotatedExtrudedFrame(frame.getContext('2d'), img, 128, (i / 9) * 180, depth * 0.65);
+          sctx.drawImage(frame, i * 128, 0);
+        }
+        const link = document.createElement('a');
+        link.download = 'rotation_10frames_sheet.png';
+        link.href = sheet.toDataURL('image/png');
+        link.click();
+      });
+
+      document.getElementById('openInventoryModalBtn').addEventListener('click', openInventoryPreviewModal);
+      document.getElementById('closeInventoryModalBtn').addEventListener('click', () => {
+        document.getElementById('inventoryModal').classList.add('hidden');
+      });
+
+      await restoreSavedWorkspace();
+    });
+  </script>
+</body>
+</html>
